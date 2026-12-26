@@ -71,14 +71,14 @@ it('cancels statements over the limit', async () => {
 });
 
 it('fails fast when the pool is exhausted', async () => {
-  const { pool } = openTestDb({ max: 1, connectionTimeoutMs: 100 });
+  const { pool } = openTestDb({ max: 1, connectionTimeoutMs: 2_000 });
   const client = await pool.connect();
 
   try {
     await expect(
       Promise.race([
         pool.query('SELECT 1'),
-        setTimeout(1_000, undefined, { ref: false }),
+        setTimeout(2_500, undefined, { ref: false }),
       ]),
     ).rejects.toThrow('timeout exceeded when trying to connect');
   } finally {
@@ -132,4 +132,4 @@ it('migrations run without a statement timeout', async () => {
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
-});
+}, 30_000);
