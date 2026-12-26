@@ -27,6 +27,9 @@ function text(min: number, max: number) {
   return z
     .string({ error: 'required' })
     .trim()
+    .refine((value) => !value.includes('\u0000'), {
+      error: 'invalid_characters',
+    })
     .refine((value) => [...value].length >= min, { error: 'too_short' })
     .refine((value) => [...value].length <= max, { error: 'too_long' });
 }
@@ -36,6 +39,9 @@ function optionalText(max: number, min = 0) {
     .string({ error: 'required' })
     .nullish()
     .transform((value) => value?.trim() || null)
+    .refine((value) => value === null || !value.includes('\u0000'), {
+      error: 'invalid_characters',
+    })
     .refine((value) => value === null || [...value].length >= min, {
       error: 'too_short',
     })
