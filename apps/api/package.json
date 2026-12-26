@@ -12,20 +12,20 @@
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
-    "@fastify/cookie": "^11.1.5",
+    "@fastify/cookie": "^11.1.6",
     "@fastify/rate-limit": "^11.3.0",
     "@flowdesk/shared": "workspace:*",
     "drizzle-orm": "~0.45.4",
-    "fastify": "^5.12.8",
+    "fastify": "^5.12.10",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@testcontainers/postgresql": "^12.2.2",
+    "@testcontainers/postgresql": "^12.2.3",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "~0.31.11",
     "esbuild": "^0.28.2",
-    "testcontainers": "^12.2.2",
-    "tsx": "^4.23.15"
+    "testcontainers": "^12.2.3",
+    "tsx": "^4.23.16"
   }
 }
