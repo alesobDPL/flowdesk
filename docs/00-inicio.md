@@ -9,7 +9,7 @@ Flujo de solicitudes de acceso a software: el empleado solicita, el aprobador de
 - **Encargos:** lotes 1 a 3 (T1–T7 y el ajuste de tiempos de dos pruebas) aceptados el 2026-12-26 e integrados. `pnpm test`: 506 de 506.
 - **Bloqueos:** ninguno.
 - **Siguiente paso:** Claude: T8 (guía de despliegue) y cierre de la entrega (`pnpm test:e2e`, `pnpm audit`, revisión final). Sin push ni merge a `main`.
-- **Última bitácora:** `privado/bitacora/2026-12-26-pausa-cimientos.md` (privada).
+- **Última bitácora:** `privado/bitacora/2026-12-26-1543-integracion-lote-3.md` (privada).
 
 <!-- Fases: descubrimiento | diseño | plan | implementación | revisión | despliegue | terminado.
      Mantener este bloque en unas 15 líneas. Repo público: sin datos sensibles aquí. -->
