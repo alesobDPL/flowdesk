@@ -1,5 +1,5 @@
 import cookie from '@fastify/cookie';
-import rateLimit from '@fastify/rate-limit';
+import rateLimit, { normalizeIP } from '@fastify/rate-limit';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { Config } from '../config.js';
 import { RequestService } from '../core/requests/service.js';
@@ -9,7 +9,7 @@ import { createDemoScopeHooks } from '../demo/limits/scope-hooks.js';
 import { SessionService } from '../demo/session/session.service.js';
 import { hashToken } from '../demo/session/token.js';
 import { DemoSpaceService } from '../demo/spaces/space.service.js';
-import { HttpError, registerErrors } from './errors.js';
+import { HttpError, registerErrors, sendFrameworkError } from './errors.js';
 import { serializeRequest } from './logging.js';
 import { registerOriginGuard } from './origin-guard.js';
 import { registerHealth } from './routes/health.js';
@@ -41,6 +41,7 @@ export async function buildApp({
   const app = Fastify({
     bodyLimit: config.bodyLimitBytes,
     trustProxy: config.trustProxyCidr ?? false,
+    frameworkErrors: sendFrameworkError,
     logger: { level: config.logLevel, serializers: { req: serializeRequest } },
   });
   app.decorate('config', config);
@@ -53,7 +54,7 @@ export async function buildApp({
     keyGenerator: (request) =>
       request.cookies.fd_session !== undefined
         ? `session:${hashToken(request.cookies.fd_session).toString('hex')}`
-        : `ip:${request.ip}`,
+        : `ip:${normalizeIP(request.ip)}`,
     errorResponseBuilder: () =>
       new HttpError(
         429,
@@ -64,7 +65,7 @@ export async function buildApp({
   const limitIp = app.createRateLimit({
     max: config.demo.ipRateLimitPerMin,
     timeWindow: 60_000,
-    keyGenerator: (request) => `ip:${request.ip}`,
+    keyGenerator: (request) => `ip:${normalizeIP(request.ip)}`,
   });
   // An application hook also counts unknown routes and runs before any session
   // lookup, so rotating made-up cookies cannot bypass the per-IP budget.
