@@ -2,13 +2,13 @@
 
 Flujo de solicitudes de acceso a software: el empleado solicita, el aprobador decide y TI registra la concesión manual. Demo pública de portafolio con datos ficticios: <https://flowdesk.alejandrosobarzo.cl/es>.
 
-## Estado actual · actualizado 2026-11-23
+## Estado actual · actualizado 2026-12-25
 
-- **Fase:** terminado; queda como proyecto de portafolio.
-- **Último avance:** rediseño visual (E8–E12) aceptado, fusionado y desplegado con dominio y HTTPS. Documentación adoptada a la estructura `proyecto-ordenado`.
-- **Encargos abiertos:** ninguno.
+- **Fase:** implementación. Entrega 1 (Cimientos) de la [hoja de ruta](hoja-de-ruta.md), en la rama `feat/cimientos`.
+- **Aprobado el 2026-12-25:** [diseño](superpowers/specs/2026-12-25-flowdesk-cimientos-design.md) y [plan](superpowers/plans/2026-12-25-flowdesk-cimientos.md). Alertas de Dependabot activas; PR #4 y #5 fusionados.
+- **Encargos:** lote 1 (T1, T2 y T3) en preparación.
 - **Bloqueos:** ninguno.
-- **Siguiente paso:** ninguno planificado. Solo mantenimiento (Dependabot y CI) o una nueva iniciativa, que empezaría con brainstorming.
+- **Siguiente paso:** Claude: lanzar, auditar e integrar el lote 1; después, lotes 2 y 3.
 - **Última bitácora:** `privado/bitacora/2026-11-23-2256-adopcion-proyecto-ordenado.md` (privada).
 
 <!-- Fases: descubrimiento | diseño | plan | implementación | revisión | despliegue | terminado.
@@ -19,6 +19,7 @@ Flujo de solicitudes de acceso a software: el empleado solicita, el aprobador de
 | Documento | Contenido | ¿Va a GitHub? |
 | --- | --- | --- |
 | [README técnico](README.md) | Componentes, comandos, pruebas, capturas y vídeo | Sí |
+| [hoja-de-ruta.md](hoja-de-ruta.md) | Las tres entregas, su orden y su estado | Sí |
 | [arquitectura/](arquitectura/README.md) | Visión general y [criterios de desarrollo](arquitectura/criterios-desarrollo.md) | Sí |
 | [decisiones/](decisiones/README.md) | ADR: [ADR-001 stack](decisiones/ADR-001-stack.md) | Sí |
 | [superpowers/specs/](superpowers/specs/README.md) | Diseños del MVP y del rediseño visual | Sí |
