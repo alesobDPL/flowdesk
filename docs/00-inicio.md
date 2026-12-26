@@ -6,9 +6,9 @@ Flujo de solicitudes de acceso a software: el empleado solicita, el aprobador de
 
 - **Fase:** implementación. Entrega 1 (Cimientos) de la [hoja de ruta](hoja-de-ruta.md), en la rama `feat/cimientos`.
 - **Aprobado el 2026-12-25:** [diseño](superpowers/specs/2026-12-25-flowdesk-cimientos-design.md) y [plan](superpowers/plans/2026-12-25-flowdesk-cimientos.md). Alertas de Dependabot activas; PR #4 y #5 fusionados.
-- **Encargos:** lotes 1 y 2 (T1–T6) aceptados e integrados. E19 (tiempos de dos pruebas) y E20 (contenedores, T7) entregados, sin auditar con Docker ni integrar.
-- **Bloqueos:** ninguno. En pausa a petición del propietario.
-- **Siguiente paso:** Claude: auditar E19 y E20 (la subred de `compose.yaml` chocó con la de otro proyecto levantado) y pedir la decisión.
+- **Encargos:** lotes 1 a 3 (T1–T7 y el ajuste de tiempos de dos pruebas) aceptados el 2026-12-26 e integrados. `pnpm test`: 506 de 506.
+- **Bloqueos:** ninguno.
+- **Siguiente paso:** Claude: T8 (guía de despliegue) y cierre de la entrega (`pnpm test:e2e`, `pnpm audit`, revisión final). Sin push ni merge a `main`.
 - **Última bitácora:** `privado/bitacora/2026-12-26-pausa-cimientos.md` (privada).
 
 <!-- Fases: descubrimiento | diseño | plan | implementación | revisión | despliegue | terminado.
