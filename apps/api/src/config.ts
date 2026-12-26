@@ -29,7 +29,17 @@ const envSchema = z.object({
     .default('development'),
   PORT: positiveInteger.max(65535).default(4000),
   DATABASE_URL: z.url(),
-  APP_ORIGIN: z.url().default('http://localhost:3000'),
+  APP_ORIGIN: z
+    .string()
+    .refine((value) => {
+      const url = URL.parse(value);
+      return (
+        url !== null &&
+        (url.protocol === 'http:' || url.protocol === 'https:') &&
+        value === url.origin
+      );
+    }, 'APP_ORIGIN must be an exact http(s) origin, for example https://flowdesk.example.com')
+    .default('http://localhost:3000'),
   TRUST_PROXY_CIDR: z.string().trim().min(1).nullable().default(null),
   LOG_LEVEL: z.string().trim().min(1).default('info'),
   DEMO_SPACE_TTL_MIN: positiveInteger.default(120),
