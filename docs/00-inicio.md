@@ -2,14 +2,14 @@
 
 Flujo de solicitudes de acceso a software: el empleado solicita, el aprobador decide y TI registra la concesión manual. Demo pública de portafolio con datos ficticios: <https://flowdesk.alejandrosobarzo.cl/es>.
 
-## Estado actual · actualizado 2026-12-25
+## Estado actual · actualizado 2026-12-26
 
 - **Fase:** implementación. Entrega 1 (Cimientos) de la [hoja de ruta](hoja-de-ruta.md), en la rama `feat/cimientos`.
 - **Aprobado el 2026-12-25:** [diseño](superpowers/specs/2026-12-25-flowdesk-cimientos-design.md) y [plan](superpowers/plans/2026-12-25-flowdesk-cimientos.md). Alertas de Dependabot activas; PR #4 y #5 fusionados.
-- **Encargos:** lotes 1 y 2 (T1–T6) aceptados e integrados el 2026-12-26. Lote 3: T7 y una corrección de dos pruebas inestables de T1, en curso.
-- **Bloqueos:** ninguno.
-- **Siguiente paso:** Claude: auditar el lote 3, probar los contenedores, escribir la guía (T8) y revisar toda la rama.
-- **Última bitácora:** `privado/bitacora/2026-11-23-2256-adopcion-proyecto-ordenado.md` (privada).
+- **Encargos:** lotes 1 y 2 (T1–T6) aceptados e integrados. E19 (tiempos de dos pruebas) y E20 (contenedores, T7) entregados, sin auditar con Docker ni integrar.
+- **Bloqueos:** ninguno. En pausa a petición del propietario.
+- **Siguiente paso:** Claude: auditar E19 y E20 (la subred de `compose.yaml` chocó con la de otro proyecto levantado) y pedir la decisión.
+- **Última bitácora:** `privado/bitacora/2026-12-26-pausa-cimientos.md` (privada).
 
 <!-- Fases: descubrimiento | diseño | plan | implementación | revisión | despliegue | terminado.
      Mantener este bloque en unas 15 líneas. Repo público: sin datos sensibles aquí. -->
