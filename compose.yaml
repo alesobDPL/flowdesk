@@ -1,3 +1,9 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
 x-api-image: &api-image
   image: ${FLOWDESK_IMAGE_REGISTRY:-ghcr.io/alesobdpl}/flowdesk-api:${FLOWDESK_IMAGE_TAG:-local}
   build:
@@ -6,6 +12,12 @@ x-api-image: &api-image
   networks:
     - internal
   mem_limit: 256m
+  logging: *logging
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: [/tmp]
 
 x-api-environment: &api-environment
   NODE_ENV: production
@@ -29,6 +41,7 @@ x-api-environment: &api-environment
 services:
   postgres:
     image: postgres:18
+    logging: *logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-flowdesk}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
@@ -71,6 +84,10 @@ services:
 
   web:
     image: ${FLOWDESK_IMAGE_REGISTRY:-ghcr.io/alesobdpl}/flowdesk-web:${FLOWDESK_IMAGE_TAG:-local}
+    logging: *logging
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
     build:
       context: .
       dockerfile: apps/web/Dockerfile
@@ -110,6 +127,7 @@ services:
 
   caddy:
     image: caddy:2
+    logging: *logging
     profiles: [local-proxy]
     ports:
       - '127.0.0.1:${FLOWDESK_PROXY_PORT:-8080}:8080'
