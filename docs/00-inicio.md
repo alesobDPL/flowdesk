@@ -6,9 +6,9 @@ Flujo de solicitudes de acceso a software: el empleado solicita, el aprobador de
 
 - **Fase:** implementación. Entrega 1 (Cimientos) de la [hoja de ruta](hoja-de-ruta.md), en la rama `feat/cimientos`.
 - **Aprobado el 2026-12-25:** [diseño](superpowers/specs/2026-12-25-flowdesk-cimientos-design.md) y [plan](superpowers/plans/2026-12-25-flowdesk-cimientos.md). Alertas de Dependabot activas; PR #4 y #5 fusionados.
-- **Encargos:** lote 1 (T1, T2 y T3) en preparación.
+- **Encargos:** lote 1 (T1–T3) aceptado e integrado el 2026-12-26, con 485 pruebas en verde. Lote 2 (T4–T6) en curso.
 - **Bloqueos:** ninguno.
-- **Siguiente paso:** Claude: lanzar, auditar e integrar el lote 1; después, lotes 2 y 3.
+- **Siguiente paso:** Claude: auditar el lote 2; después, lote 3 (T7 y T8).
 - **Última bitácora:** `privado/bitacora/2026-11-23-2256-adopcion-proyecto-ordenado.md` (privada).
 
 <!-- Fases: descubrimiento | diseño | plan | implementación | revisión | despliegue | terminado.
