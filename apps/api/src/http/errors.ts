@@ -1,5 +1,10 @@
 import type { ApiErrorBody, ErrorCode } from '@flowdesk/shared';
-import type { FastifyInstance } from 'fastify';
+import type {
+  FastifyError,
+  FastifyInstance,
+  FastifyReply,
+  FastifyRequest,
+} from 'fastify';
 import { ZodError } from 'zod';
 import { DomainError } from '../core/requests/errors.js';
 import { DemoCapacityError } from '../demo/spaces/space.service.js';
@@ -20,6 +25,38 @@ export function errorBody(
   details: Record<string, unknown> = {},
 ): ApiErrorBody {
   return { error: { code, message, details } };
+}
+
+function sendInternalError(
+  error: unknown,
+  request: FastifyRequest,
+  reply: FastifyReply,
+): FastifyReply {
+  request.log.error({ err: error }, 'Request failed.');
+  return reply.code(500).send(
+    errorBody('INTERNAL_ERROR', 'An internal error occurred.', {
+      requestId: request.id,
+    }),
+  );
+}
+
+export function sendFrameworkError(
+  error: FastifyError,
+  request: FastifyRequest,
+  reply: FastifyReply,
+): void {
+  switch (error.code) {
+    case 'FST_ERR_BAD_URL':
+      reply.code(400).send(errorBody('VALIDATION_ERROR', 'Invalid URL.'));
+      return;
+    case 'FST_ERR_MAX_PARAM_LENGTH':
+      reply
+        .code(414)
+        .send(errorBody('VALIDATION_ERROR', 'URL parameter is too long.'));
+      return;
+    default:
+      sendInternalError(error, request, reply);
+  }
 }
 
 export function registerErrors(app: FastifyInstance): void {
@@ -79,6 +116,11 @@ export function registerErrors(app: FastifyInstance): void {
         .code(413)
         .send(errorBody('VALIDATION_ERROR', 'Request body is too large.'));
     }
+    if (fastifyCode === 'FST_ERR_CTP_INVALID_CONTENT_LENGTH') {
+      return reply
+        .code(400)
+        .send(errorBody('VALIDATION_ERROR', 'Invalid request body.'));
+    }
     if (
       fastifyCode === 'FST_ERR_CTP_INVALID_JSON_BODY' ||
       fastifyCode === 'FST_ERR_CTP_EMPTY_JSON_BODY'
@@ -87,11 +129,6 @@ export function registerErrors(app: FastifyInstance): void {
         .code(400)
         .send(errorBody('VALIDATION_ERROR', 'Invalid JSON body.'));
     }
-    request.log.error({ err: error }, 'Request failed.');
-    return reply.code(500).send(
-      errorBody('INTERNAL_ERROR', 'An internal error occurred.', {
-        requestId: request.id,
-      }),
-    );
+    return sendInternalError(error, request, reply);
   });
 }

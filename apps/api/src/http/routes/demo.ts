@@ -1,3 +1,4 @@
+import { normalizeIP } from '@fastify/rate-limit';
 import { createSpaceSchema } from '@flowdesk/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Config } from '../../config.js';
@@ -17,7 +18,7 @@ export function registerDemo(
   const limit = app.createRateLimit({
     max: config.demo.spacesPerIpHour,
     timeWindow: 3_600_000,
-    keyGenerator: (request) => `demo-spaces:${request.ip}`,
+    keyGenerator: (request) => `demo-spaces:${normalizeIP(request.ip)}`,
   });
   const limitSpaces = async (request: FastifyRequest): Promise<void> => {
     const result = await limit(request);
