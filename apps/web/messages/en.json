@@ -11,7 +11,8 @@
   },
   "metadata": {
     "title": "FlowDesk · Software access requests",
-    "description": "Request, approve and track software access in one clear workflow. Explore the FlowDesk demo."
+    "description": "Request, approve and track software access in one clear workflow. Explore the FlowDesk demo.",
+    "imageAlt": "FlowDesk: from request to access in four stages"
   },
   "welcome": {
     "eyebrow": "Software access, with a clear process",
@@ -104,7 +105,17 @@
     "resetDescription": "Your current demo will end. A new space will open with the five sample requests. Your changes will not carry over.",
     "cancel": "Cancel",
     "confirmReset": "Start a fresh demo",
-    "resetting": "Resetting demo…"
+    "resetting": "Resetting demo…",
+    "backTo": {
+      "employee": "Back to My requests",
+      "approver": "Back to the Approvals inbox",
+      "it_agent": "Back to the IT queue"
+    },
+    "goTo": {
+      "employee": "Go to My requests",
+      "approver": "Go to the Approvals inbox",
+      "it_agent": "Go to the IT queue"
+    }
   },
   "countdown": {
     "label": "Demo time remaining",
@@ -162,8 +173,15 @@
       "software": "Software",
       "access": "Access level",
       "status": "Status",
+      "date": "Created",
+      "neededBy": "Needed by"
+    },
+    "cardLabels": {
+      "access": "Access",
+      "neededBy": "Needed by",
       "date": "Created"
-    }
+    },
+    "noNeededBy": "Not specified"
   },
   "requestForm": {
     "title": "New software access request",
@@ -226,13 +244,14 @@
     "assignee": "Assigned technician",
     "completedBy": "Completed by",
     "notAssigned": "Unassigned",
-    "notCompleted": "Not completed yet",
     "notSpecified": "Not specified",
     "createdAt": "Created",
     "decidedAt": "Decision date",
     "completedAt": "Completion date",
     "decisionComment": "Decision comment",
-    "completionNote": "Completion note"
+    "completionNote": "Completion note",
+    "neededBy": "Needed by",
+    "comments": "Comments"
   },
   "inbox": {
     "pending": "Pending",
@@ -253,5 +272,61 @@
     "too_long": "This text is too long.",
     "required": "Complete this field with a valid value.",
     "date_in_past": "Choose today or a later date."
+  },
+  "dueDate": {
+    "overdue": "Overdue",
+    "today": "Due today"
+  },
+  "stages": {
+    "title": "Request stages",
+    "names": {
+      "request": "Request",
+      "decision": "Decision",
+      "fulfillment": "Fulfillment",
+      "access": "Access"
+    },
+    "states": {
+      "done": "Done",
+      "current": "Current stage",
+      "pending": "To do",
+      "stopped": "Stopped",
+      "skipped": "Will not happen"
+    },
+    "someTechnician": "an IT technician",
+    "next": {
+      "pending_approval": "Next: {approver} decides whether to approve the request.",
+      "approved": "Next: an IT technician takes the request from the queue.",
+      "in_progress": "Next: {technician} records that access was granted.",
+      "completed": "{technician} recorded the access. No steps remain.",
+      "completedUnknown": "An IT technician recorded the access. No steps remain.",
+      "rejected": "{approver} rejected the request. The reason is in the history."
+    }
+  },
+  "guide": {
+    "label": "Next tour step",
+    "progress": "Tour · Step {step} of 9",
+    "toggle": "Tour instructions",
+    "switchTo": "Switch to {name}",
+    "goToForm": "Go to the form",
+    "goToRequest": "Go to {code}",
+    "messages": {
+      "start": "Switch to the employee to request access.",
+      "create": "Create a software access request.",
+      "rejected": "{code} was rejected. Create another request to continue.",
+      "toApprover": "{code} is waiting for a decision. Switch to the approver.",
+      "approve": "Open {code} and select Approve.",
+      "toTechnician": "{code} is with IT. Switch to the technician.",
+      "assign": "Open {code} and select Assign to me.",
+      "complete": "Open {code} and select Complete to record the access.",
+      "toEmployee": "{code} is ready. Return to the employee to see the result.",
+      "review": "Open {code} to see its final status and history.",
+      "finished": "Tour completed. The history of {code} shows every step."
+    }
+  },
+  "notFound": {
+    "metaTitle": "Page not found · FlowDesk",
+    "title": "We could not find this page",
+    "description": "The link may be incomplete, or the page may no longer exist.",
+    "home": "Go to the home page"
   }
 }

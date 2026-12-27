@@ -5,7 +5,7 @@ import type {
   Page,
   RequestDetail,
   RequestSummary,
-  TourProgress,
+  TourState,
 } from '@flowdesk/shared';
 import { eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -153,12 +153,13 @@ it.each<[DemoIdentity, ListView[]]>([
 it('tour of B unaffected by A', async () => {
   const initial = (
     await b.inject({ url: '/api/v1/demo/tour' })
-  ).json<TourProgress>();
+  ).json<TourState>();
   expect(initial).toEqual({
     created: false,
     decided: false,
     assigned: false,
     completed: false,
+    request: null,
   });
   await a.inject({
     method: 'PUT',
@@ -195,8 +196,14 @@ it('tour of B unaffected by A', async () => {
     ).statusCode,
   ).toBe(200);
   expect(
-    (await a.inject({ url: '/api/v1/demo/tour' })).json<TourProgress>(),
-  ).toEqual({ created: true, decided: true, assigned: true, completed: true });
+    (await a.inject({ url: '/api/v1/demo/tour' })).json<TourState>(),
+  ).toEqual({
+    created: true,
+    decided: true,
+    assigned: true,
+    completed: true,
+    request: { id: target.id, code: target.code, status: 'completed' },
+  });
   expect((await b.inject({ url: '/api/v1/demo/tour' })).json()).toEqual(
     initial,
   );

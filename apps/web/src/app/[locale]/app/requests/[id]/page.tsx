@@ -7,10 +7,13 @@ import { useParams } from 'next/navigation';
 import type { Locale } from '@flowdesk/shared';
 import { useRequest } from '../../../../../lib/queries';
 import { errorMessageKey } from '../../../../../lib/error-messages';
-import { formatDate, formatDateTime } from '../../../../../lib/format';
+import { formatDateTime } from '../../../../../lib/format';
 import { StatusBadge } from '../../../../../components/status-badge';
 import { RequestActions } from '../../../../../components/request-actions';
 import { RequestTimeline } from '../../../../../components/request-timeline';
+import { RequestStages } from '../../../../../components/request-stages';
+import { BackLink } from '../../../../../components/back-link';
+import { NeededBy } from '../../../../../components/needed-by';
 import { Button } from '../../../../../components/ui/button';
 import {
   Card,
@@ -61,27 +64,23 @@ export default function RequestDetailPage() {
     );
   }
   const request = detail.data;
+  // Only the assigned technician can complete a request, and the database keeps
+  // the assignee only while it is in progress.
+  const technician =
+    request.status === 'completed' ? request.completedBy : request.assignee;
+  const showTechnician =
+    request.status !== 'rejected' &&
+    (request.status !== 'completed' || technician !== null);
   const people = [
     { key: 'requester', user: request.requester },
     { key: 'approver', user: request.approver },
-    { key: 'assignee', user: request.assignee },
-    { key: 'completedBy', user: request.completedBy },
-  ] as const;
-  const fields = [
-    { label: t('requestForm.softwareName'), value: request.softwareName },
-    {
-      label: t('requestForm.accessLevel'),
-      value: t(`accessLevels.${request.accessLevel}`),
-    },
-    ...(request.accessDetail
-      ? [{ label: t('requestForm.accessDetail'), value: request.accessDetail }]
+    ...(showTechnician ? [{ key: 'assignee' as const, user: technician }] : []),
+    ...(request.completedBy && request.status !== 'rejected'
+      ? [{ key: 'completedBy' as const, user: request.completedBy }]
       : []),
-    { label: t('requestForm.justification'), value: request.justification },
-    {
-      label: t('requestForm.neededBy'),
-      value: request.neededBy ? formatDate(request.neededBy, locale) : null,
-    },
-    { label: t('requestForm.comments'), value: request.comments },
+  ] as const;
+  // Decision and completion data appear only once those steps have happened.
+  const recorded = [
     {
       label: t('requestDetail.decidedAt'),
       value: request.decidedAt
@@ -99,10 +98,30 @@ export default function RequestDetailPage() {
         : null,
     },
     { label: t('requestDetail.completionNote'), value: request.completionNote },
+  ].filter((field) => field.value !== null);
+  const fields = [
+    { label: t('requestForm.softwareName'), value: request.softwareName },
+    {
+      label: t('requestForm.accessLevel'),
+      value: t(`accessLevels.${request.accessLevel}`),
+    },
+    ...(request.accessDetail
+      ? [{ label: t('requestForm.accessDetail'), value: request.accessDetail }]
+      : []),
+    { label: t('requestForm.justification'), value: request.justification },
+    {
+      label: t('requestDetail.neededBy'),
+      value: request.neededBy ? (
+        <NeededBy neededBy={request.neededBy} status={request.status} />
+      ) : null,
+    },
+    { label: t('requestDetail.comments'), value: request.comments },
+    ...recorded,
   ];
   return (
     <div className="min-w-0 space-y-6 [overflow-wrap:anywhere]">
       <header className="space-y-3">
+        <BackLink />
         <h1
           id="request-title"
           ref={heading}
@@ -125,6 +144,7 @@ export default function RequestDetailPage() {
           </p>
         </div>
       </header>
+      <RequestStages request={request} />
       <div className="flex min-w-0 flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
         <div className="contents lg:col-start-2 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
           <RequestActions request={request} />
@@ -154,11 +174,7 @@ export default function RequestDetailPage() {
                           </p>
                         </>
                       ) : (
-                        t(
-                          key === 'completedBy'
-                            ? 'requestDetail.notCompleted'
-                            : 'requestDetail.notAssigned',
-                        )
+                        t('requestDetail.notAssigned')
                       )}
                     </dd>
                   </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Locale } from '@flowdesk/shared';
 import { InboxIcon } from 'lucide-react';
@@ -7,9 +8,36 @@ import { Link } from '../i18n/navigation';
 import { useRequestList, useSession, type ListQuery } from '../lib/queries';
 import { formatDate } from '../lib/format';
 import { errorMessageKey } from '../lib/error-messages';
+import { cn } from '../lib/utils';
+import { NeededBy } from './needed-by';
 import { Button } from './ui/button';
 import { StatusBadge } from './status-badge';
 import { Card, CardContent } from './ui/card';
+
+const columns = [
+  'code',
+  'software',
+  'access',
+  'status',
+  'neededBy',
+  'date',
+] as const;
+
+// A label and value line in a card, a plain cell once the table fits.
+const labelledCell =
+  'flex basis-full gap-3 @min-[58rem]:table-cell @min-[58rem]:px-4 @min-[58rem]:py-3';
+
+// Hidden from assistive technology, which already reads the column header.
+function CardLabel({ children }: { children: ReactNode }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="w-24 shrink-0 text-muted-foreground @min-[58rem]:hidden"
+    >
+      {children}
+    </span>
+  );
+}
 
 export function RequestTable({
   query,
@@ -66,66 +94,116 @@ export function RequestTable({
       </Card>
     );
   return (
-    <div className="min-w-0 space-y-4">
+    <div className="@container min-w-0 space-y-4">
       {error}
+      {/* Below 58rem each row is a card, so the wrapper drops its own frame. */}
       <Card
         role="region"
         aria-label={t('requests.caption')}
-        tabIndex={0}
-        className="min-w-0 overflow-x-auto outline-none ring-ring ring-offset-2 focus-visible:ring-2"
+        className="min-w-0 @max-[58rem]:border-0 @max-[58rem]:bg-transparent @max-[58rem]:shadow-none @min-[58rem]:overflow-clip"
       >
-        <table className="w-full min-w-[54rem] table-fixed text-left text-sm text-foreground-secondary">
+        {/* Explicit roles: changing `display` can drop the table semantics. */}
+        <table
+          role="table"
+          className="block w-full table-fixed text-left text-sm text-foreground-secondary @min-[58rem]:table"
+        >
           <caption className="sr-only">{t('requests.caption')}</caption>
-          <colgroup>
+          <colgroup className="hidden @min-[58rem]:table-column-group">
             <col className="w-28" />
-            <col className="w-56" />
             <col className="w-40" />
-            <col className="w-60" />
+            <col className="w-36" />
+            <col className="w-56" />
+            <col className="w-36" />
             <col className="w-32" />
           </colgroup>
-          <thead className="border-b bg-table-head">
-            <tr>
-              {(['code', 'software', 'access', 'status', 'date'] as const).map(
-                (column) => (
-                  <th
-                    key={column}
-                    scope="col"
-                    className="px-4 py-3 text-xs leading-4 font-semibold tracking-wider text-muted-foreground uppercase"
-                  >
-                    {t(`requests.columns.${column}`)}
-                  </th>
-                ),
-              )}
+          <thead
+            role="rowgroup"
+            className="sr-only bg-table-head @min-[58rem]:not-sr-only @min-[58rem]:table-header-group @min-[58rem]:border-b"
+          >
+            <tr role="row">
+              {columns.map((column) => (
+                <th
+                  key={column}
+                  role="columnheader"
+                  scope="col"
+                  className="px-4 py-3 text-xs leading-4 font-semibold tracking-wider text-muted-foreground uppercase"
+                >
+                  {t(`requests.columns.${column}`)}
+                </th>
+              ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody
+            role="rowgroup"
+            className="grid grid-cols-1 gap-3 @min-[36rem]:grid-cols-2 @min-[58rem]:table-row-group"
+          >
             {requests.data.items.map((request) => (
               <tr
                 key={request.id}
-                className="h-12 border-b border-row-divider transition-colors duration-150 last:border-0 hover:bg-row-hover"
+                role="row"
+                className="flex flex-wrap content-start items-center justify-between gap-x-3 gap-y-2 ring-ring transition-colors duration-150 hover:bg-row-hover @max-[58rem]:relative @max-[58rem]:rounded-lg @max-[58rem]:border @max-[58rem]:bg-card @max-[58rem]:p-4 @max-[58rem]:shadow-card @max-[58rem]:has-[a:focus-visible]:ring-2 @max-[58rem]:has-[a:focus-visible]:ring-offset-2 @min-[58rem]:table-row @min-[58rem]:h-12 @min-[58rem]:border-b @min-[58rem]:border-row-divider @min-[58rem]:last:border-0"
               >
-                <th scope="row" className="px-4 py-3 font-medium">
+                <th
+                  role="rowheader"
+                  scope="row"
+                  className="order-1 font-medium @min-[58rem]:px-4 @min-[58rem]:py-3"
+                >
+                  {/* In a card the link's ::after covers the whole row. */}
                   <Link
                     href={{
                       pathname: '/app/requests/[id]',
                       params: { id: request.id },
                     }}
                     aria-label={t('requests.open', { code: request.code })}
-                    className="rounded-sm text-primary-strong tabular-nums underline-offset-4 outline-none ring-ring ring-offset-2 hover:underline focus-visible:ring-2"
+                    className="rounded-sm text-primary-strong tabular-nums underline-offset-4 outline-none ring-ring hover:underline @max-[58rem]:after:absolute @max-[58rem]:after:inset-0 @min-[58rem]:focus-visible:ring-2 @min-[58rem]:focus-visible:ring-offset-2"
                   >
                     {request.code}
                   </Link>
                 </th>
-                <td className="truncate px-4 py-3" title={request.softwareName}>
+                <td
+                  role="cell"
+                  className="order-3 min-w-0 basis-full break-words @min-[58rem]:truncate @min-[58rem]:px-4 @min-[58rem]:py-3"
+                  title={request.softwareName}
+                >
                   {request.softwareName}
                 </td>
-                <td className="px-4 py-3 break-words">
+                <td role="cell" className={cn(labelledCell, 'order-4')}>
+                  <CardLabel>{t('requests.cardLabels.access')}</CardLabel>
                   {t(`accessLevels.${request.accessLevel}`)}
                 </td>
-                <td className="px-4 py-3 whitespace-nowrap">
+                <td
+                  role="cell"
+                  className="order-2 whitespace-nowrap @min-[58rem]:px-4 @min-[58rem]:py-3"
+                >
                   <StatusBadge status={request.status} variant="inline" />
                 </td>
-                <td className="px-4 py-3 whitespace-nowrap tabular-nums">
+                <td
+                  role="cell"
+                  className={cn(labelledCell, 'order-5 tabular-nums')}
+                >
+                  <CardLabel>{t('requests.cardLabels.neededBy')}</CardLabel>
+                  {request.neededBy ? (
+                    <NeededBy
+                      neededBy={request.neededBy}
+                      status={request.status}
+                    />
+                  ) : (
+                    <>
+                      <span aria-hidden="true">—</span>
+                      <span className="sr-only">
+                        {t('requests.noNeededBy')}
+                      </span>
+                    </>
+                  )}
+                </td>
+                <td
+                  role="cell"
+                  className={cn(
+                    labelledCell,
+                    'order-6 whitespace-nowrap tabular-nums',
+                  )}
+                >
+                  <CardLabel>{t('requests.cardLabels.date')}</CardLabel>
                   <time dateTime={request.createdAt}>
                     {formatDate(request.createdAt, locale)}
                   </time>

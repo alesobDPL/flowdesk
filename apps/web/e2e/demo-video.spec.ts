@@ -1,16 +1,15 @@
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import {
-  expect,
-  fillNewRequest,
-  messages,
-  openRequest,
-  paths,
-  switchIdentity,
-  test,
-} from './fixtures';
+import type { Locator } from '@playwright/test';
+import { expect, fillNewRequest, messages, paths, test } from './fixtures';
 
 const output = new URL('../demo-video/', import.meta.url);
+
+const visitors = {
+  employee: { name: 'Laura Méndez', home: paths.en.list },
+  approver: { name: 'Diego Rojas', home: paths.en.approvals },
+  it_agent: { name: 'Ana Torres', home: paths.en.queue },
+};
 
 test.use({
   viewport: { width: 1280, height: 720 },
@@ -34,6 +33,43 @@ test('records the English guided tour', { tag: '@video' }, async ({ page }) => {
   const pause = () => page.waitForTimeout(750);
   const approvalComment = 'Approved for the design team.';
   const completionNote = 'Figma access granted manually.';
+  const guide = page.getByRole('region', {
+    name: t.guide.label,
+    exact: true,
+  });
+  // Brings the guide into the frame and lets it be read before using it.
+  const clickInGuide = async (control: Locator) => {
+    await control.scrollIntoViewIfNeeded();
+    await pause();
+    await control.click();
+  };
+  const switchWithGuide = async (identity: keyof typeof visitors) => {
+    const { name, home } = visitors[identity];
+    await clickInGuide(
+      guide.getByRole('button', {
+        name: t.guide.switchTo.replace('{name}', name),
+        exact: true,
+      }),
+    );
+    await expect(page).toHaveURL(new RegExp(`${home}$`));
+    await expect(
+      page.getByRole('combobox', { name: t.app.viewingAs, exact: true }),
+    ).toContainText(t.app.identities[identity]);
+    await expect(
+      page.getByRole('link', { name: 'Open request FD-0006', exact: true }),
+    ).toBeVisible();
+  };
+  const openWithGuide = async () => {
+    await clickInGuide(
+      guide.getByRole('link', {
+        name: t.guide.goToRequest.replace('{code}', 'FD-0006'),
+        exact: true,
+      }),
+    );
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'FD-0006',
+    );
+  };
 
   await page.goto('/en');
   const start = page.getByRole('button', {
@@ -58,14 +94,9 @@ test('records the English guided tour', { tag: '@video' }, async ({ page }) => {
   const status = (name: string) =>
     page.getByRole('main').getByText(name, { exact: true });
   await expect(status(t.statuses.pending_approval)).toBeVisible();
-  await pause();
 
-  await switchIdentity(page, 'approver', 'en');
-  await expect(
-    page.getByRole('link', { name: 'Open request FD-0006', exact: true }),
-  ).toBeVisible();
-  await pause();
-  await openRequest(page, 'FD-0006', 'en');
+  await switchWithGuide('approver');
+  await openWithGuide();
   await expect(status(t.statuses.pending_approval)).toBeVisible();
   await pause();
   await page
@@ -84,14 +115,9 @@ test('records the English guided tour', { tag: '@video' }, async ({ page }) => {
     .click();
   await expect(approval).toBeHidden();
   await expect(status(t.statuses.approved)).toBeVisible();
-  await pause();
 
-  await switchIdentity(page, 'it_agent', 'en');
-  await expect(
-    page.getByRole('link', { name: 'Open request FD-0006', exact: true }),
-  ).toBeVisible();
-  await pause();
-  await openRequest(page, 'FD-0006', 'en');
+  await switchWithGuide('it_agent');
+  await openWithGuide();
   await expect(status(t.statuses.approved)).toBeVisible();
   await pause();
   await page
@@ -115,14 +141,9 @@ test('records the English guided tour', { tag: '@video' }, async ({ page }) => {
     .click();
   await expect(completion).toBeHidden();
   await expect(status(t.statuses.completed)).toBeVisible();
-  await pause();
 
-  await switchIdentity(page, 'employee', 'en');
-  await expect(
-    page.getByRole('link', { name: 'Open request FD-0006', exact: true }),
-  ).toBeVisible();
-  await pause();
-  await openRequest(page, 'FD-0006', 'en');
+  await switchWithGuide('employee');
+  await openWithGuide();
   await expect(status(t.statuses.completed)).toBeVisible();
   await pause();
   const history = page.getByRole('list', { name: t.timeline.title });

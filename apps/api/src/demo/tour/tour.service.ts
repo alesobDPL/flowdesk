@@ -1,7 +1,31 @@
-import type { TourProgress } from '@flowdesk/shared';
-import { and, eq } from 'drizzle-orm';
+import type { TourProgress, TourRequest } from '@flowdesk/shared';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client.js';
 import { requestEvents, requests } from '../../db/schema.js';
+
+// The furthest step of the tour ranks first.
+const tourRank = sql`CASE ${requests.status}
+  WHEN 'completed' THEN 1
+  WHEN 'in_progress' THEN 2
+  WHEN 'approved' THEN 3
+  WHEN 'pending_approval' THEN 4
+  WHEN 'rejected' THEN 5
+END`;
+
+// The most advanced visitor request, so creating another one does not restart
+// the tour.
+export async function getTourRequest(
+  db: Db,
+  scopeId: string,
+): Promise<TourRequest | null> {
+  const [request] = await db
+    .select({ id: requests.id, code: requests.code, status: requests.status })
+    .from(requests)
+    .where(and(eq(requests.demoSpaceId, scopeId), eq(requests.isSample, false)))
+    .orderBy(tourRank, desc(requests.createdAt), desc(requests.code))
+    .limit(1);
+  return request ?? null;
+}
 
 export async function getTourProgress(
   db: Db,

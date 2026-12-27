@@ -76,9 +76,10 @@ Con `PLAYWRIGHT_BASE_URL`, el orquestador omite esa preparación y Playwright no
 inicia servidores. Para el Compose de despliegue ejecutar solo `tour`, siguiendo
 la [guía local](despliegue/README.md#prueba-local-desde-cero-revisor).
 
-[Las capturas](../apps/web/e2e/screenshots.spec.ts) generan siete PNG en
+[Las capturas](../apps/web/e2e/screenshots.spec.ts) generan ocho PNG en
 `docs/assets/`, en inglés, con un viewport de escritorio de 1280 × 800 y otro
-Pixel 7. Se excluyen de la suite e2e normal. [CI](../.github/workflows/ci.yml)
+Pixel 7, y con el mismo comando las piezas de marca (iconos en `apps/web/src/app`
+y vistas previas en `apps/web/public`). Se excluyen de la suite e2e normal. [CI](../.github/workflows/ci.yml)
 ejecuta las verificaciones, integración y e2e, audita las dependencias de
 producción y construye las imágenes; `ci-ok` reúne esos resultados. Guarda el
 informe si falla e2e.
