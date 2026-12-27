@@ -4,13 +4,12 @@ Flujo de solicitudes de acceso a software: el empleado solicita, el aprobador de
 
 ## Estado actual · actualizado 2026-12-27
 
-- **Fase:** desplegado. Las tres entregas de la [hoja de ruta](hoja-de-ruta.md) ([F1](https://github.com/alesobDPL/flowdesk/pull/6), [F2](https://github.com/alesobDPL/flowdesk/pull/7), [F3](https://github.com/alesobDPL/flowdesk/pull/8)) están en `main` y en la demo pública desde el 2026-12-27.
+- **Fase:** terminado. [`v1.1.0`](https://github.com/alesobDPL/flowdesk/releases/tag/v1.1.0) publicada. Las tres entregas de la [hoja de ruta](hoja-de-ruta.md) ([F1](https://github.com/alesobDPL/flowdesk/pull/6), [F2](https://github.com/alesobDPL/flowdesk/pull/7), [F3](https://github.com/alesobDPL/flowdesk/pull/8)) están en `main` y en la demo pública desde el 2026-12-27.
 - **Aprobado el 2026-12-27:** el propietario ratificó las decisiones tomadas en su ausencia, autorizó el merge de los tres PR y activar G5.
 - **`main` exige PR y `ci-ok` (G5):** no se suben commits directos, tampoco de documentación.
 - **Implementan** agentes Sonnet hasta que vuelva Codex.
 - **Verificado en producción:** salud, cabeceras, imagen de vista previa y recorrido `tour` (8 pasan, 2 omitidas), sin errores en los logs. La [vuelta atrás](despliegue/README.md#vuelta-atrás-desde-el-ciclo-de-la-solicitud) está ensayada en local. **Sin verificar:** cómo muestran las redes la vista previa del enlace.
-- **Sin autorizar:** tag y release `v1.1.0`.
-- **Siguiente paso:** el propietario autoriza el tag y la release `v1.1.0`.
+- **Siguiente paso:** ninguno de la hoja de ruta. Queda por revisar el [PR 9 de Dependabot](https://github.com/alesobDPL/flowdesk/pull/9).
 - **Última bitácora:** `privado/bitacora/2026-12-27-1400-merge-a-main.md` (privada).
 
 <!-- Fases: descubrimiento | diseño | plan | implementación | revisión | despliegue | terminado.
