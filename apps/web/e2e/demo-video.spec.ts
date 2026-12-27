@@ -98,6 +98,13 @@ test('records the English guided tour', { tag: '@video' }, async ({ page }) => {
   await switchWithGuide('approver');
   await openWithGuide();
   await expect(status(t.statuses.pending_approval)).toBeVisible();
+  // The approver's three buttons start below the fold at this size.
+  await page
+    .getByRole('region', { name: t.requestDetail.actions, exact: true })
+    .scrollIntoViewIfNeeded();
+  await expect(
+    page.getByRole('button', { name: t.actions.request_info, exact: true }),
+  ).toBeInViewport({ ratio: 0.99 });
   await pause();
   await page
     .getByRole('button', { name: t.actions.approve, exact: true })
