@@ -215,3 +215,28 @@ Las pruebas que terminan conexiones usan un pool propio para no afectar al compa
 ## 12. A criterio de quien implementa
 
 Los nombres internos, la forma exacta de las opciones de `createDb`, la organización de las pruebas y la redacción de los mensajes de error en inglés. Cualquier cambio de contrato, de alcance o de las decisiones D1 a D10 se consulta antes.
+
+## 13. Enmienda del 2026-12-27: D11 (**Propuesto**)
+
+El propietario decidió el 2026-12-27 corregir R1 antes de abrir el PR. Esta sección concreta cómo y está pendiente de su aprobación. No cambia nada de lo aprobado arriba, salvo el mecanismo de D4 que se indica.
+
+**Problema (R1).** Fastify responde a la URL mal codificada y al parámetro demasiado largo antes de ejecutar ningún hook, y crea esa petición sin aplicar `trustProxy`. Por eso no consumen el límite por IP y el log anota la IP del proxy. Comprobado con `fastify` 5.12.10.
+
+### D11. Los errores de enrutado pasan por el ciclo normal
+
+- Las opciones `routerOptions.onBadUrl` y `routerOptions.onMaxParamLength` sustituyen a `frameworkErrors`. Cada una anota el error de esa petición y la vuelve a enrutar con `app.routing` hacia una ruta interna válida.
+- El hook que ya aplica el límite por IP cuenta la petición y después lanza el error anotado: 429 si se superó el límite; si no, el 400 o 414 de D4. Va antes de la comprobación de origen, así que un `POST` con la URL mal codificada sigue dando 400.
+- Fastify crea la petición con `trustProxy`, de modo que el límite y el log usan la misma IP que el resto de rutas. El log conserva la URL recibida, la IP sigue truncada y hay una sola línea de entrada por petición.
+- Se aplica el límite por IP, no el de sesión: es el trato que ya reciben las rutas desconocidas.
+
+**Lo que no cambia:** estados, códigos, mensajes y formato de D4. El 429 ya existe en el contrato. No hay dependencias ni variables nuevas.
+
+**Consecuencia aceptada:** al quitar `frameworkErrors`, `FST_ERR_ASYNC_CONSTRAINT` tendría la respuesta propia de Fastify. No puede ocurrir: la API no define restricciones asíncronas.
+
+Alternativas descartadas:
+
+- *Aplicar el límite dentro de `frameworkErrors`:* esa petición no conoce la IP real, y Fastify ya ha escrito la línea de log con la del proxy.
+- *Calcular la IP real en la aplicación:* exige `@fastify/proxy-addr` como dependencia directa o repetir a mano la lógica de confianza en el proxy.
+- *Detectar las URL inválidas en `rewriteUrl`:* duplica las reglas del enrutador y puede desviarse de ellas.
+
+**Pruebas y aceptación.** Las de reproducción deben fallar sobre el código actual: el límite por IP y la IP del log, en los dos errores. Las de D4 y D6 pasan sin cambios. El detalle está en T9 del plan.

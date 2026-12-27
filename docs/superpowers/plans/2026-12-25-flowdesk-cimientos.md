@@ -67,6 +67,7 @@ Casos que el diseño implica y no detalla, cada uno con su prueba en la tarea in
 | 2 | T6 · CI, CodeQL y Dependabot | `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, `.github/dependabot.yml` | — | Lote 1 |
 | 3 | T7 · Contenedores | `compose.yaml` | — | Lote 2 |
 | 3 | T8 · Guía de despliegue (Claude Code, sin encargo) | `docs/despliegue/README.md`, `docs/README.md` | — | Lote 2 |
+| 4 | T9 · Errores de enrutado con límite e IP real (**Propuesto**, 2026-12-27) | `apps/api/src/http/app.ts`, `apps/api/src/http/errors.ts`, `apps/api/src/http/logging.ts`, `apps/api/test/unit/http-routing-errors.test.ts` | — | Lote 3 |
 
 No hay contratos ni archivos de código compartidos entre tareas, así que el lote 0 es solo la preparación. H10 y H14 van juntos porque ambos cambian `app.ts`.
 
@@ -377,6 +378,46 @@ Los logs se definen una vez en un ancla `x-logging`. Lo común de `api` y `migra
 
 ---
 
+### T9: Errores de enrutado con límite e IP real (D11; R1) · **Propuesto**
+
+Enmienda del 2026-12-27, pendiente de aprobación. Lee [§13 del diseño](../specs/2026-12-25-flowdesk-cimientos-design.md#13-enmienda-del-2026-12-27-d11-propuesto). Las Global Constraints se mantienen.
+
+**Archivos permitidos:** `apps/api/src/http/app.ts`, `apps/api/src/http/errors.ts`, `apps/api/src/http/logging.ts` y el nuevo `apps/api/test/unit/http-routing-errors.test.ts`. Ningún otro.
+
+**Interfaces.** `buildApp` no cambia de firma. `sendFrameworkError` (T4) desaparece y sus dos respuestas pasan a ser `HttpError` con el mismo estado, código y mensaje. `serializeRequest` acepta un `originalUrl?: string` opcional y lo prefiere a `url`.
+
+- [ ] **Paso 1. Pruebas** en `apps/api/test/unit/http-routing-errors.test.ts`, con `inject` y `remoteAddress: '127.0.0.1'`. Todas, salvo la última, se repiten con `/api/v1/requests/%ZZ` (400) y con `/api/v1/requests/` seguido de 101 letras `a` (414):
+
+  | Prueba | Clase | Comprueba | Fallo esperado antes |
+  | --- | --- | --- | --- |
+  | `consumes the client IP budget` | Reproducción | `trustProxyCidr: '127.0.0.1/32'`, `ipRateLimitPerMin: 1`. Con `x-forwarded-for: 198.51.100.1`, la primera da su error y la segunda 429 `RATE_LIMITED`; una ruta desconocida desde esa IP también da 429; desde `198.51.100.2` vuelve a dar su error | La segunda da 400 o 414 |
+  | `ignores forwarded IPs from an untrusted peer` | Reproducción | `trustProxyCidr: null`, `ipRateLimitPerMin: 1`: dos peticiones con `x-forwarded-for` distinto; la segunda da 429 | La segunda da 400 o 414 |
+  | `logs the client IP once behind a trusted proxy` | Reproducción | Una sola línea `incoming request`; `serializeRequest` de su petición da método, la URL recibida e IP `198.51.100.0/24` | La IP es `127.0.0.0/24` |
+  | `logs the peer IP without a trusted proxy` | Regresión | Igual, con `trustProxyCidr: null`: IP `127.0.0.0/24` | Pasa |
+  | `keeps the error for a POST without Origin` | Regresión | 400 o 414, no 403 | Pasa |
+  | `handles a method without routes` | Regresión | `PATCH /%ZZ` da 400 | Pasa |
+
+  Para ver el log sin escribir en la salida, espiar `app.log.child` y devolver un logger falso que recoja las llamadas a `info`.
+- [ ] **Paso 2.** Ejecutar `pnpm exec vitest run --config vitest.workspace.ts --project api-unit apps/api/test/unit/http-routing-errors.test.ts`. Esperado: 6 fallan (las tres de reproducción, con cada URL) y 5 pasan. Copiar el fallo en la entrega. Si una de reproducción no falla, detenerse y reportar.
+- [ ] **Paso 3. Implementar** en `app.ts`:
+  - un `WeakMap` de `IncomingMessage` a `HttpError`, propio de cada `buildApp`;
+  - `routerOptions.onBadUrl` y `routerOptions.onMaxParamLength` en lugar de `frameworkErrors`: guardan un `HttpError` nuevo, copian `req.url` en `req.originalUrl`, ponen `req.url = '/'` y llaman a `app.routing(req, res)`, con un comentario que explique por qué;
+  - en el hook `onRequest` que ya aplica `limitIp`, después del límite, lanzar el error guardado si existe. Sin hook nuevo.
+- [ ] **Paso 4.** En `errors.ts`, retirar `sendFrameworkError` y los tipos que queden sin uso. En `logging.ts`, usar `originalUrl ?? url`.
+- [ ] **Paso 5.** Repetir el paso 2 y la verificación común. Esperado: 11 de 11 y código 0. `http-framework-errors`, `http-ipv6-limits`, `http-foundation` y `http-logging` pasan sin cambios.
+- [ ] **Paso 6.** Claude Code ejecuta `--project api-integration` si hay Docker con la imagen de PostgreSQL. Si no, lo cubre el job `checks` del PR (G3).
+
+**Aceptación:**
+
+1. La URL mal codificada y el parámetro demasiado largo consumen el mismo límite por IP que las rutas desconocidas.
+2. El límite y el log usan la IP del cliente solo si el proxy es de confianza, y la IP se registra truncada.
+3. El 400 y el 414 conservan cuerpo y mensaje; ninguna prueba existente se modifica.
+4. `git diff --name-only` solo muestra los cuatro archivos permitidos.
+
+**Commit:** `fix(api): apply the IP limit and client IP to routing errors`
+
+---
+
 ## Cierre de la entrega
 
 1. Con los tres lotes integrados, Claude Code ejecuta en `feat/cimientos` la verificación común, `pnpm test`, `pnpm test:e2e` y `pnpm audit`.
@@ -397,6 +438,7 @@ Los logs se definen una vez en un ancla `x-logging`. Lo común de `api` y `migra
 | D4 (H10) y D6 (H14) · D5 (H12) | T4 · T5 |
 | D7, D8 y Dependabot de D9 · `cross-spawn` de D9 | T6 · T0 |
 | D10 | T7 y T8 |
+| D11 (R1), **Propuesto** | T9 |
 | Criterios 1 y 2 · 3 y 4 · 5, 6 y 7 · 8 · 9 · 10 | Todas y cierre · T7 · T6 en G3 · T0 y cierre · G5 · cierre |
 
 ## Dependencias nuevas
