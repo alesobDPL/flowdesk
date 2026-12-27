@@ -2,7 +2,7 @@
 
 [Decisiones](README.md) · [Inicio](../00-inicio.md)
 
-**Estado:** Aprobado (2026-12-27, por delegación del propietario; pendiente de su revisión)
+**Estado:** Aprobado (2026-12-27, por delegación del propietario; ratificado por él el 2026-12-27)
 
 ## Contexto
 

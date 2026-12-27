@@ -1,7 +1,7 @@
 # FlowDesk: ciclo de la solicitud (entrega 3 de v1.1.0)
 
 - **Fecha:** 2026-12-27
-- **Estado:** **Aprobado el 2026-12-27 por delegación del propietario; pendiente de su revisión.** El propietario aprobó el alcance general el 2026-12-25 en la [hoja de ruta](../../hoja-de-ruta.md): cancelar, pedir información y reenviar. Las decisiones delegadas están en la sección 13; pasaron una revisión independiente.
+- **Estado:** **Aprobado el 2026-12-27 por delegación del propietario; ratificado por él el 2026-12-27.** El propietario aprobó el alcance general el 2026-12-25 en la [hoja de ruta](../../hoja-de-ruta.md): cancelar, pedir información y reenviar. Las decisiones delegadas están en la sección 13; pasaron una revisión independiente.
 - **Parte de:** [MVP](2026-11-22-flowdesk-mvp-design.md), [Cimientos](2026-12-25-flowdesk-cimientos-design.md) y [Primera impresión](2026-12-27-flowdesk-primera-impresion-design.md) (F2), vigentes salvo lo indicado en la sección 11.
 - **Base:** `feat/primera-impresion` terminada. F3 modifica las etapas, la guía y los listados de F2, que hoy están en implementación.
 

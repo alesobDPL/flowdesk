@@ -2,7 +2,7 @@
 
 [Planes](README.md) · [Diseño](../specs/2026-12-27-flowdesk-primera-impresion-design.md) · [Hoja de ruta](../../hoja-de-ruta.md)
 
-Fecha: 2026-12-27. Estado: **Aprobado el 2026-12-27 por delegación del propietario; pendiente de su revisión**.
+Fecha: 2026-12-27. Estado: **Aprobado el 2026-12-27 por delegación del propietario; ratificado por él el 2026-12-27**.
 
 > Los pasos usan casillas (`- [ ]`). Cada tarea es un encargo a un agente Sonnet, que sustituye a Codex hasta nuevo aviso, en un worktree y una rama propios. T7 la hace Claude Code. Quien ejecuta una tarea lee también las secciones del diseño que cita.
 
