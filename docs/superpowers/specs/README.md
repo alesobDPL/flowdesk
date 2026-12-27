@@ -10,3 +10,4 @@ Cada diseño se guarda como `YYYY-MM-DD-<tema>-design.md`. Cubre la intención, 
 | [Rediseño visual](2026-11-23-flowdesk-visual-redesign-design.md) | 2026-11-23 | Aprobado el 2026-11-23 |
 | [Cimientos](2026-12-25-flowdesk-cimientos-design.md) | 2026-12-25 | Aprobado el 2026-12-25 |
 | [Primera impresión](2026-12-27-flowdesk-primera-impresion-design.md) | 2026-12-27 | Aprobado (delegado, 2026-12-27) |
+| [Ciclo de la solicitud](2026-12-27-flowdesk-ciclo-solicitud-design.md) | 2026-12-27 | Aprobado (delegado, 2026-12-27) |
