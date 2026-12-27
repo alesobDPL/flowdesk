@@ -271,7 +271,7 @@ Si PostgreSQL la cancela por un interbloqueo con la limpieza, no queda nada a
 medias: repetir el comando de migración.
 
 **Ensayada el 2026-12-27** en local con las imágenes publicadas: desde la
-versión desplegada en el servidor se actualizó a la nueva y se volvió atrás con
+versión que entonces estaba desplegada se actualizó a la nueva y se volvió atrás con
 los comandos de arriba, sin `sudo` y en otra carpeta. La demo abierta antes de
 actualizar siguió funcionando; al volver mostró «Demo caducada», y el spec `tour`
 pasó antes y después. Quedan sin ensayar HTTPS y Caddy del host, `sudo` y los
