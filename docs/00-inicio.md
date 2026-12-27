@@ -8,9 +8,9 @@ Flujo de solicitudes de acceso a software: el empleado solicita, el aprobador de
 - **Aprobado el 2026-12-27:** el propietario ratificó las decisiones tomadas en su ausencia, autorizó el merge de los tres PR y activar G5.
 - **`main` exige PR y `ci-ok` (G5):** no se suben commits directos, tampoco de documentación.
 - **Implementan** agentes Sonnet hasta que vuelva Codex.
-- **Sin verificar:** la vuelta atrás con imágenes Docker y la vista previa del enlace en redes.
+- **Verificado:** la [vuelta atrás](despliegue/README.md#vuelta-atrás-desde-el-ciclo-de-la-solicitud), ensayada con las imágenes publicadas. **Sin verificar:** la vista previa del enlace en redes, que exige el despliegue.
 - **Sin autorizar:** tag, release `v1.1.0` y despliegue.
-- **Siguiente paso:** con permiso para descargar `node:26-slim`, ensayar la vuelta atrás con imágenes antes de desplegar.
+- **Siguiente paso:** el propietario autoriza el tag, la release `v1.1.0` y el despliegue.
 - **Última bitácora:** `privado/bitacora/2026-12-27-1400-merge-a-main.md` (privada).
 
 <!-- Fases: descubrimiento | diseño | plan | implementación | revisión | despliegue | terminado.
