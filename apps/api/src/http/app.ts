@@ -1,3 +1,4 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import cookie from '@fastify/cookie';
 import rateLimit, { normalizeIP } from '@fastify/rate-limit';
 import Fastify, { type FastifyInstance } from 'fastify';
@@ -9,7 +10,7 @@ import { createDemoScopeHooks } from '../demo/limits/scope-hooks.js';
 import { SessionService } from '../demo/session/session.service.js';
 import { hashToken } from '../demo/session/token.js';
 import { DemoSpaceService } from '../demo/spaces/space.service.js';
-import { HttpError, registerErrors, sendFrameworkError } from './errors.js';
+import { HttpError, registerErrors } from './errors.js';
 import { serializeRequest } from './logging.js';
 import { registerOriginGuard } from './origin-guard.js';
 import { registerHealth } from './routes/health.js';
@@ -38,10 +39,38 @@ export async function buildApp({
   clock = () => new Date(),
   startScheduler = false,
 }: AppDeps): Promise<FastifyInstance> {
+  // Fastify would answer a badly encoded URL or an oversized parameter before
+  // any hook, on a request that ignores trustProxy. Routing it again as '/',
+  // which has no route, gives it the client IP, the IP limit and one log line.
+  // The onRequest hook below then throws the error stored here.
+  const routingErrors = new WeakMap<IncomingMessage, HttpError>();
+  const reroute = (
+    error: HttpError,
+    req: IncomingMessage & { originalUrl?: string },
+    res: ServerResponse,
+  ): void => {
+    routingErrors.set(req, error);
+    req.originalUrl = req.url;
+    req.url = '/';
+    app.routing(req, res);
+  };
   const app = Fastify({
     bodyLimit: config.bodyLimitBytes,
     trustProxy: config.trustProxyCidr ?? false,
-    frameworkErrors: sendFrameworkError,
+    routerOptions: {
+      onBadUrl: (_path, req, res) =>
+        reroute(
+          new HttpError(400, 'VALIDATION_ERROR', 'Invalid URL.'),
+          req,
+          res,
+        ),
+      onMaxParamLength: (_path, req, res) =>
+        reroute(
+          new HttpError(414, 'VALIDATION_ERROR', 'URL parameter is too long.'),
+          req,
+          res,
+        ),
+    },
     logger: { level: config.logLevel, serializers: { req: serializeRequest } },
   });
   app.decorate('config', config);
@@ -78,6 +107,8 @@ export async function buildApp({
         'Too many requests. Please try again later.',
       );
     }
+    const routingError = routingErrors.get(request.raw);
+    if (routingError) throw routingError;
   });
   registerOriginGuard(app, config.appOrigin);
   const sessions = new SessionService(db, config, clock);

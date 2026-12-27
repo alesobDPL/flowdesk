@@ -1,10 +1,5 @@
 import type { ApiErrorBody, ErrorCode } from '@flowdesk/shared';
-import type {
-  FastifyError,
-  FastifyInstance,
-  FastifyReply,
-  FastifyRequest,
-} from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
 import { DomainError } from '../core/requests/errors.js';
 import { DemoCapacityError } from '../demo/spaces/space.service.js';
@@ -38,25 +33,6 @@ function sendInternalError(
       requestId: request.id,
     }),
   );
-}
-
-export function sendFrameworkError(
-  error: FastifyError,
-  request: FastifyRequest,
-  reply: FastifyReply,
-): void {
-  switch (error.code) {
-    case 'FST_ERR_BAD_URL':
-      reply.code(400).send(errorBody('VALIDATION_ERROR', 'Invalid URL.'));
-      return;
-    case 'FST_ERR_MAX_PARAM_LENGTH':
-      reply
-        .code(414)
-        .send(errorBody('VALIDATION_ERROR', 'URL parameter is too long.'));
-      return;
-    default:
-      sendInternalError(error, request, reply);
-  }
 }
 
 export function registerErrors(app: FastifyInstance): void {

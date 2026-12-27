@@ -32,12 +32,13 @@ export function truncateIp(ip: string): string {
 export function serializeRequest(request: {
   method: string;
   url: string;
+  originalUrl?: string;
   ip: string;
   headers?: unknown;
 }) {
   return {
     method: request.method,
-    url: request.url,
+    url: request.originalUrl ?? request.url,
     ip: truncateIp(request.ip),
   };
 }
