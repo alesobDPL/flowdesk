@@ -216,9 +216,9 @@ Las pruebas que terminan conexiones usan un pool propio para no afectar al compa
 
 Los nombres internos, la forma exacta de las opciones de `createDb`, la organización de las pruebas y la redacción de los mensajes de error en inglés. Cualquier cambio de contrato, de alcance o de las decisiones D1 a D10 se consulta antes.
 
-## 13. Enmienda del 2026-12-27: D11 (**Propuesto**)
+## 13. Enmienda del 2026-12-27: D11
 
-El propietario decidió el 2026-12-27 corregir R1 antes de abrir el PR. Esta sección concreta cómo y está pendiente de su aprobación. No cambia nada de lo aprobado arriba, salvo el mecanismo de D4 que se indica.
+El propietario decidió el 2026-12-27 corregir R1 antes de abrir el PR. Esta sección concreta cómo. **Aprobado el 2026-12-27 por delegación del propietario; pendiente de su revisión**. No cambia nada de lo aprobado arriba, salvo el mecanismo de D4 que se indica.
 
 **Problema (R1).** Fastify responde a la URL mal codificada y al parámetro demasiado largo antes de ejecutar ningún hook, y crea esa petición sin aplicar `trustProxy`. Por eso no consumen el límite por IP y el log anota la IP del proxy. Comprobado con `fastify` 5.12.10.
 

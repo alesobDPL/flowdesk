@@ -67,7 +67,7 @@ Casos que el diseño implica y no detalla, cada uno con su prueba en la tarea in
 | 2 | T6 · CI, CodeQL y Dependabot | `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, `.github/dependabot.yml` | — | Lote 1 |
 | 3 | T7 · Contenedores | `compose.yaml` | — | Lote 2 |
 | 3 | T8 · Guía de despliegue (Claude Code, sin encargo) | `docs/despliegue/README.md`, `docs/README.md` | — | Lote 2 |
-| 4 | T9 · Errores de enrutado con límite e IP real (**Propuesto**, 2026-12-27) | `apps/api/src/http/app.ts`, `apps/api/src/http/errors.ts`, `apps/api/src/http/logging.ts`, `apps/api/test/unit/http-routing-errors.test.ts` | — | Lote 3 |
+| 4 | T9 · Errores de enrutado con límite e IP real (2026-12-27) | `apps/api/src/http/app.ts`, `apps/api/src/http/errors.ts`, `apps/api/src/http/logging.ts`, `apps/api/test/unit/http-routing-errors.test.ts` | — | Lote 3 |
 
 No hay contratos ni archivos de código compartidos entre tareas, así que el lote 0 es solo la preparación. H10 y H14 van juntos porque ambos cambian `app.ts`.
 
@@ -378,9 +378,9 @@ Los logs se definen una vez en un ancla `x-logging`. Lo común de `api` y `migra
 
 ---
 
-### T9: Errores de enrutado con límite e IP real (D11; R1) · **Propuesto**
+### T9: Errores de enrutado con límite e IP real (D11; R1)
 
-Enmienda del 2026-12-27, pendiente de aprobación. Lee [§13 del diseño](../specs/2026-12-25-flowdesk-cimientos-design.md#13-enmienda-del-2026-12-27-d11-propuesto). Las Global Constraints se mantienen.
+Enmienda del 2026-12-27. **Aprobado el 2026-12-27 por delegación del propietario; pendiente de su revisión**. Lee [§13 del diseño](../specs/2026-12-25-flowdesk-cimientos-design.md#13-enmienda-del-2026-12-27-d11). Las Global Constraints se mantienen.
 
 **Archivos permitidos:** `apps/api/src/http/app.ts`, `apps/api/src/http/errors.ts`, `apps/api/src/http/logging.ts` y el nuevo `apps/api/test/unit/http-routing-errors.test.ts`. Ningún otro.
 
@@ -438,7 +438,7 @@ Enmienda del 2026-12-27, pendiente de aprobación. Lee [§13 del diseño](../spe
 | D4 (H10) y D6 (H14) · D5 (H12) | T4 · T5 |
 | D7, D8 y Dependabot de D9 · `cross-spawn` de D9 | T6 · T0 |
 | D10 | T7 y T8 |
-| D11 (R1), **Propuesto** | T9 |
+| D11 (R1) | T9 |
 | Criterios 1 y 2 · 3 y 4 · 5, 6 y 7 · 8 · 9 · 10 | Todas y cierre · T7 · T6 en G3 · T0 y cierre · G5 · cierre |
 
 ## Dependencias nuevas
