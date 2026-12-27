@@ -195,6 +195,8 @@ Los cuatro booleanos de `GET /demo/tour` no bastan. Tras un rechazo, `decided` e
 
 Se descarta `global-not-found` por ser experimental. Las rutas con punto y sin idioma, como `/x.png`, conservan la respuesta por defecto: son peticiones de archivos.
 
+**Nota de implementación (2026-12-27):** Next.js ignora `generateMetadata` en `[locale]/not-found.tsx` (solo lo lee en el `not-found` raíz), así que el título de la 404 se declara en `[locale]/[...rest]/page.tsx`. Sin JavaScript, el HTML sin procesar conserva el título del layout.
+
 ### D8. Iconos y Open Graph (V6)
 
 - **Iconos** en `src/app`: `icon.svg`, `favicon.ico` (32 px) y `apple-icon.png` (180 px), con el símbolo actual de `BrandMark`. No es un logotipo nuevo.
