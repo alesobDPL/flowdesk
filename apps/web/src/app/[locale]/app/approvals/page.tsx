@@ -26,6 +26,9 @@ export default function ApprovalsPage() {
           <TabsTrigger value="approvals_pending">
             {t('inbox.pending')}
           </TabsTrigger>
+          <TabsTrigger value="approvals_waiting">
+            {t('inbox.waiting')}
+          </TabsTrigger>
           <TabsTrigger value="approvals_decided">
             {t('inbox.decided')}
           </TabsTrigger>
@@ -34,6 +37,12 @@ export default function ApprovalsPage() {
           <RequestTable
             query={{ view: 'approvals_pending' }}
             emptyMessageKey="inbox.emptyPending"
+          />
+        </TabsContent>
+        <TabsContent value="approvals_waiting" className="pt-4">
+          <RequestTable
+            query={{ view: 'approvals_waiting' }}
+            emptyMessageKey="inbox.emptyWaiting"
           />
         </TabsContent>
         <TabsContent value="approvals_decided" className="pt-4">

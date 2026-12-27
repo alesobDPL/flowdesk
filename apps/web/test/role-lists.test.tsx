@@ -83,8 +83,8 @@ it.each([
 it.each([
   {
     component: ApprovalsPage,
-    tabs: ['Pendientes', 'Decididas'],
-    views: ['approvals_pending', 'approvals_decided'],
+    tabs: ['Pendientes', 'En espera de respuesta', 'Decididas'],
+    views: ['approvals_pending', 'approvals_waiting', 'approvals_decided'],
   },
   {
     component: QueuePage,
@@ -117,6 +117,9 @@ it.each([
         </QueryClientProvider>
       </NextIntlClientProvider>,
     );
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(
+      tabs,
+    );
     for (const [index, tab] of tabs.entries()) {
       await userEvent.click(screen.getByRole('tab', { name: tab }));
       await waitFor(() =>
@@ -128,3 +131,23 @@ it.each([
     }
   },
 );
+
+it('says that no request is awaiting a reply in the empty waiting tab', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockImplementation(() =>
+        Promise.resolve(Response.json({ items: [], nextCursor: null })),
+      ),
+  );
+  render(
+    <NextIntlClientProvider locale="es" messages={es}>
+      <QueryClientProvider client={new QueryClient()}>
+        <ApprovalsPage />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+  await userEvent.click(screen.getByRole('tab', { name: es.inbox.waiting }));
+  expect(await screen.findByText(es.inbox.emptyWaiting)).toBeDefined();
+});
