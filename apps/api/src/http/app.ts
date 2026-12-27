@@ -11,6 +11,7 @@ import { SessionService } from '../demo/session/session.service.js';
 import { hashToken } from '../demo/session/token.js';
 import { DemoSpaceService } from '../demo/spaces/space.service.js';
 import { HttpError, registerErrors } from './errors.js';
+import { logWithoutQueryData } from './log-error.js';
 import { serializeRequest } from './logging.js';
 import { registerOriginGuard } from './origin-guard.js';
 import { registerHealth } from './routes/health.js';
@@ -71,7 +72,11 @@ export async function buildApp({
           res,
         ),
     },
-    logger: { level: config.logLevel, serializers: { req: serializeRequest } },
+    logger: {
+      level: config.logLevel,
+      serializers: { req: serializeRequest },
+      hooks: { logMethod: logWithoutQueryData },
+    },
   });
   app.decorate('config', config);
   registerErrors(app);
