@@ -1,5 +1,5 @@
 import type { ApiErrorBody, ErrorCode } from '@flowdesk/shared';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
 import { DomainError } from '../core/requests/errors.js';
 import { DemoCapacityError } from '../demo/spaces/space.service.js';
@@ -20,6 +20,19 @@ export function errorBody(
   details: Record<string, unknown> = {},
 ): ApiErrorBody {
   return { error: { code, message, details } };
+}
+
+function sendInternalError(
+  error: unknown,
+  request: FastifyRequest,
+  reply: FastifyReply,
+): FastifyReply {
+  request.log.error({ err: error }, 'Request failed.');
+  return reply.code(500).send(
+    errorBody('INTERNAL_ERROR', 'An internal error occurred.', {
+      requestId: request.id,
+    }),
+  );
 }
 
 export function registerErrors(app: FastifyInstance): void {
@@ -79,6 +92,11 @@ export function registerErrors(app: FastifyInstance): void {
         .code(413)
         .send(errorBody('VALIDATION_ERROR', 'Request body is too large.'));
     }
+    if (fastifyCode === 'FST_ERR_CTP_INVALID_CONTENT_LENGTH') {
+      return reply
+        .code(400)
+        .send(errorBody('VALIDATION_ERROR', 'Invalid request body.'));
+    }
     if (
       fastifyCode === 'FST_ERR_CTP_INVALID_JSON_BODY' ||
       fastifyCode === 'FST_ERR_CTP_EMPTY_JSON_BODY'
@@ -87,11 +105,6 @@ export function registerErrors(app: FastifyInstance): void {
         .code(400)
         .send(errorBody('VALIDATION_ERROR', 'Invalid JSON body.'));
     }
-    request.log.error({ err: error }, 'Request failed.');
-    return reply.code(500).send(
-      errorBody('INTERNAL_ERROR', 'An internal error occurred.', {
-        requestId: request.id,
-      }),
-    );
+    return sendInternalError(error, request, reply);
   });
 }

@@ -1,5 +1,6 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import cookie from '@fastify/cookie';
-import rateLimit from '@fastify/rate-limit';
+import rateLimit, { normalizeIP } from '@fastify/rate-limit';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { Config } from '../config.js';
 import { RequestService } from '../core/requests/service.js';
@@ -38,9 +39,38 @@ export async function buildApp({
   clock = () => new Date(),
   startScheduler = false,
 }: AppDeps): Promise<FastifyInstance> {
+  // Fastify would answer a badly encoded URL or an oversized parameter before
+  // any hook, on a request that ignores trustProxy. Routing it again as '/',
+  // which has no route, gives it the client IP, the IP limit and one log line.
+  // The onRequest hook below then throws the error stored here.
+  const routingErrors = new WeakMap<IncomingMessage, HttpError>();
+  const reroute = (
+    error: HttpError,
+    req: IncomingMessage & { originalUrl?: string },
+    res: ServerResponse,
+  ): void => {
+    routingErrors.set(req, error);
+    req.originalUrl = req.url;
+    req.url = '/';
+    app.routing(req, res);
+  };
   const app = Fastify({
     bodyLimit: config.bodyLimitBytes,
     trustProxy: config.trustProxyCidr ?? false,
+    routerOptions: {
+      onBadUrl: (_path, req, res) =>
+        reroute(
+          new HttpError(400, 'VALIDATION_ERROR', 'Invalid URL.'),
+          req,
+          res,
+        ),
+      onMaxParamLength: (_path, req, res) =>
+        reroute(
+          new HttpError(414, 'VALIDATION_ERROR', 'URL parameter is too long.'),
+          req,
+          res,
+        ),
+    },
     logger: { level: config.logLevel, serializers: { req: serializeRequest } },
   });
   app.decorate('config', config);
@@ -53,7 +83,7 @@ export async function buildApp({
     keyGenerator: (request) =>
       request.cookies.fd_session !== undefined
         ? `session:${hashToken(request.cookies.fd_session).toString('hex')}`
-        : `ip:${request.ip}`,
+        : `ip:${normalizeIP(request.ip)}`,
     errorResponseBuilder: () =>
       new HttpError(
         429,
@@ -64,7 +94,7 @@ export async function buildApp({
   const limitIp = app.createRateLimit({
     max: config.demo.ipRateLimitPerMin,
     timeWindow: 60_000,
-    keyGenerator: (request) => `ip:${request.ip}`,
+    keyGenerator: (request) => `ip:${normalizeIP(request.ip)}`,
   });
   // An application hook also counts unknown routes and runs before any session
   // lookup, so rotating made-up cookies cannot bypass the per-IP budget.
@@ -77,6 +107,8 @@ export async function buildApp({
         'Too many requests. Please try again later.',
       );
     }
+    const routingError = routingErrors.get(request.raw);
+    if (routingError) throw routingError;
   });
   registerOriginGuard(app, config.appOrigin);
   const sessions = new SessionService(db, config, clock);

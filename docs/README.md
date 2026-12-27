@@ -79,7 +79,9 @@ la [guía local](despliegue/README.md#prueba-local-desde-cero-revisor).
 [Las capturas](../apps/web/e2e/screenshots.spec.ts) generan siete PNG en
 `docs/assets/`, en inglés, con un viewport de escritorio de 1280 × 800 y otro
 Pixel 7. Se excluyen de la suite e2e normal. [CI](../.github/workflows/ci.yml)
-ejecuta las verificaciones, integración y e2e; guarda el informe si falla e2e.
+ejecuta las verificaciones, integración y e2e, audita las dependencias de
+producción y construye las imágenes; `ci-ok` reúne esos resultados. Guarda el
+informe si falla e2e.
 
 El [vídeo del recorrido](../apps/web/e2e/demo-video.spec.ts), aprobado por el
 propietario el 2026-11-23 como pulido posterior al MVP junto con la actualización

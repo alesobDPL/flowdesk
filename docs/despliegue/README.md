@@ -59,6 +59,11 @@ La web se compila **sin `API_PROXY_URL`**; Caddy resuelve `/api/*`. La imagen AP
 incluye bundles ESM de esbuild y migraciones SQL: `@flowdesk/shared` queda incluido
 en el bundle y las dependencias npm se instalan solo para producción.
 
+**`APP_ORIGIN` debe ser un origen exacto:** esquema `http` o `https`, host en
+minúsculas y puerto solo si no es el predeterminado; sin barra final ni ruta. Un
+valor inexacto impide arrancar la API y también la migración. Comprobarlo en el
+`.env` antes de actualizar.
+
 No versionar `.env`. En el servidor autorizado debe tener permisos `0600` y
 quedar fuera del repositorio. Caddy del host no lee automáticamente el `.env` de
 Compose: configurar `FLOWDESK_DOMAIN` en el entorno de su servicio.
@@ -183,19 +188,27 @@ de Next.js; no se introducen en E7. No se permite `unsafe-eval` en producción
 
 ## Imágenes y CI
 
-[CI](../../.github/workflows/ci.yml) construye ambas imágenes en cada push sin
-publicarlas. `publish` depende de checks, e2e e imágenes, solo puede ejecutarse
+[CI](../../.github/workflows/ci.yml) se ejecuta en cada PR y en cada push a
+`main`, no en los push a otras ramas sin PR. En ambos casos construye las dos
+imágenes sin publicarlas. El job `ci-ok` solo termina bien si terminan bien los
+checks, la auditoría de dependencias de producción, los e2e y las imágenes.
+`publish` depende de `ci-ok`, solo puede ejecutarse
 en `main` con la variable de repositorio `PUBLISH_IMAGES=true` y es el único job
 con permiso `packages: write`. Publica en
 `ghcr.io/<propietario-del-repositorio>/flowdesk-api` y `flowdesk-web`, con etiquetas
 SHA completo y `latest`. El propietario decide cuándo habilitar esa variable.
 Si el propietario del repositorio cambia, ajustar `FLOWDESK_IMAGE_REGISTRY`.
+`latest` puede no ser la última versión: una ejecución anterior de `main` puede
+terminar después que una posterior. No se usa para desplegar.
 Las imágenes se publican desde `main` y son públicas porque el repositorio lo es; el VPS las descarga sin credenciales.
 
 ## Actualización y vuelta atrás por etiqueta (solo con autorización)
 
-Con imágenes previamente publicadas y accesibles desde el host, guardar la
-etiqueta anterior y establecer `FLOWDESK_IMAGE_TAG` en `.env` al SHA aprobado.
+Con imágenes previamente publicadas y accesibles desde el host, **guardar antes
+la etiqueta y el `compose.yaml` anteriores**. Una versión puede cambiar ambos:
+la entrega Cimientos de v1.1.0 cambia `compose.yaml`, así que actualizar a ella
+exige copiar también el `compose.yaml` nuevo, del mismo commit que la imagen.
+Después, establecer `FLOWDESK_IMAGE_TAG` en `.env` al SHA aprobado.
 Usar etiquetas SHA para que la versión sea reproducible; `latest` es mutable.
 No compilar en el VPS. La carpeta del despliegue pertenece a root, así que los
 comandos se ejecutan como root dentro de ella:
@@ -211,8 +224,8 @@ la imagen ya se descargó con `pull`. La migración no imprime nada cuando termi
 bien; el código de salida 0 lo confirma.
 
 Comprobar salud, cabeceras y recorrido por HTTPS. Para volver atrás, restaurar
-la etiqueta anterior en `.env`, ejecutar `docker compose pull api web` y
-`docker compose up -d --no-build --wait`. Confirmar antes que la versión anterior
+**juntos** la etiqueta anterior en `.env` y el `compose.yaml` anterior, ejecutar
+`docker compose pull api web` y `docker compose up -d --no-build --wait`. Confirmar antes que la versión anterior
 sea compatible con el esquema migrado; si no lo es, detenerse y acordar la
 recuperación con el propietario. No borrar el volumen ni intentar migraciones
 inversas automáticas.
@@ -252,8 +265,8 @@ saludables. `/api/v1/health` respondió correctamente tanto por el puerto direct
 4000 como a través de Caddy en 8080; `/es` respondió 200 por el puerto directo
 3300 y por Caddy. PostgreSQL no publicó ningún puerto. El comando
 `PLAYWRIGHT_BASE_URL=http://127.0.0.1:8080 pnpm test:e2e -- tour` pasó **5/5 pruebas**.
-La ausencia de cabeceras duplicadas tras añadir `defer` queda pendiente de
-comprobación por el revisor.
+La ausencia de cabeceras duplicadas tras añadir `defer`, que quedó pendiente en
+esa prueba local, se verificó en producción el 2026-12-25.
 
 Son mediciones locales con poca carga: **volver a medir en el servidor, con
 autorización del propietario, antes de ajustar los límites**. Se mantienen los
