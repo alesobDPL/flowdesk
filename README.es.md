@@ -44,7 +44,10 @@ se generan con `pnpm screenshots`; los comandos se indican más abajo.
 - Bandeja del aprobador con comentarios de aprobación y motivos de rechazo obligatorios.
 - Cola de TI con asignación, liberación con motivo y notas de finalización.
 - Historial con responsable, evento, fecha y nota opcional.
-- Interfaz en español e inglés, navegación adaptable y panel de recorrido guiado.
+- Barra guía que indica el siguiente paso y lleva hasta él, además del panel del
+  recorrido.
+- Interfaz en español e inglés y navegación adaptable; en pantallas estrechas los
+  listados pasan a tarjetas.
 - Cinco solicitudes de ejemplo, continuación, reinicio y caducidad de la demo.
 
 Reserva **3–5 minutos** para el recorrido guiado:
@@ -204,7 +207,8 @@ compilada. Los puertos web/API predeterminados son 3100/4000; configura
 `DATABASE_URL` usa por defecto la URL del ejemplo local.
 
 El recorrido en español se ejecuta en Chromium de escritorio y Pixel 7; el de
-inglés, en escritorio. Se prueban continuación, reinicio, caducidad, dos contextos
+inglés, en escritorio. Un recorrido aparte con la barra guía se ejecuta en ambos
+idiomas a 375 px. Se prueban continuación, reinicio, caducidad, dos contextos
 de navegador aislados y doble envío. axe analiza bienvenida, listado, formulario,
 detalle, bandeja, cola, página 404 y demo caducada en español e inglés, a 1280 y
 375 px, sin infracciones graves ni críticas. Estas comprobaciones no sustituyen una auditoría completa de
