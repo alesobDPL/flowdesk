@@ -102,7 +102,8 @@ function show({
   identity = 'employee',
 }: {
   tour?: () => Promise<Response>;
-  change?: (identity: DemoIdentity) => Promise<Response>;
+  // Returning nothing lets the switch succeed.
+  change?: (identity: DemoIdentity) => Promise<Response> | undefined;
   identity?: DemoIdentity;
 } = {}) {
   let active = identity;
@@ -112,7 +113,8 @@ function show({
       const next = (
         JSON.parse(init?.body as string) as { identity: DemoIdentity }
       ).identity;
-      if (change) return change(next);
+      const answer = change?.(next);
+      if (answer) return answer;
       active = next;
     }
     return Promise.resolve(Response.json(sessionFor(active)));
@@ -249,6 +251,38 @@ it('shows its own error and enables the button again when a change fails', async
   expect((button as HTMLButtonElement).disabled).toBe(false);
   expect(route.replace).not.toHaveBeenCalled();
 });
+
+it.each([
+  ['guide', 'selector'],
+  ['selector', 'guide'],
+] as const)(
+  'drops the %s error once the %s changes identity',
+  async (first, second) => {
+    const controls = {
+      guide: async () => userEvent.click(await switchButton()),
+      selector: selectApprover,
+    };
+    let attempts = 0;
+    const { changes } = show({
+      change: () => (++attempts === 1 ? Promise.resolve(failure()) : undefined),
+    });
+    await switchButton();
+
+    await controls[first]();
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      es.errors.INTERNAL_ERROR,
+    );
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+
+    await controls[second]();
+    await waitFor(() =>
+      expect(route.replace).toHaveBeenCalledWith('/app/approvals'),
+    );
+    expect(changes()).toHaveLength(2);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(selector().getAttribute('aria-describedby')).toBeNull();
+  },
+);
 
 it('goes to the role list once the change ends', async () => {
   show();

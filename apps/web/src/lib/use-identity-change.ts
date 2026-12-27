@@ -1,6 +1,10 @@
 'use client';
 
-import { useIsMutating, useQueryClient } from '@tanstack/react-query';
+import {
+  useIsMutating,
+  useMutationState,
+  useQueryClient,
+} from '@tanstack/react-query';
 import type { DemoIdentity } from '@flowdesk/shared';
 import { useRouter } from '../i18n/navigation';
 import type { ApiClientError } from './api-client';
@@ -19,6 +23,11 @@ export function useIdentityChange(): {
   const client = useQueryClient();
   const mutation = useSwitchIdentity();
   const switching = useIsMutating(filters) > 0;
+  // Errors of every change, oldest first: only the latest one is still current.
+  const latest = useMutationState({
+    filters,
+    select: ({ state }) => state.error,
+  }).at(-1);
   return {
     change: (identity) => {
       // Read the cache, not the render: a second click can beat the re-render.
@@ -28,6 +37,7 @@ export function useIdentityChange(): {
       });
     },
     switching,
-    error: mutation.error,
+    // A later change from another control makes this control's error stale.
+    error: mutation.error === latest ? mutation.error : null,
   };
 }
