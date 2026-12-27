@@ -92,6 +92,46 @@ it.each([
   },
 );
 
+it.each([
+  ['request_info', 'message', 'approver'],
+  ['resubmit', 'message', 'employee'],
+  ['cancel', 'reason', 'employee'],
+])(
+  'returns 400 for %s with U+0000 and preserves status and version',
+  async (action, field, identity) => {
+    async function switchTo(next: string) {
+      const switched = await visitor.inject({
+        method: 'PUT',
+        url: '/api/v1/session/identity',
+        payload: { identity: next },
+      });
+      expect(switched.statusCode).toBe(200);
+    }
+
+    const target = await sample('FD-0005');
+    if (action === 'resubmit') {
+      await switchTo('approver');
+      const asked = await visitor.inject({
+        method: 'POST',
+        url: `/api/v1/requests/${target.id}/request_info`,
+        payload: { message: 'Which team is this access for?' },
+      });
+      expect(asked.statusCode).toBe(200);
+    }
+    await switchTo(identity);
+    const { status, version } = await sample('FD-0005');
+
+    const response = await visitor.inject({
+      method: 'POST',
+      url: `/api/v1/requests/${target.id}/${action}`,
+      payload: { [field]: 'Team\u0000design access' },
+    });
+
+    expectInvalidField(response, field);
+    expect(await sample('FD-0005')).toMatchObject({ status, version });
+  },
+);
+
 it('returns 400 when the search query contains U+0000', async () => {
   const response = await visitor.inject({
     url: '/api/v1/requests?view=mine&q=a%00b',

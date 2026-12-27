@@ -2,10 +2,13 @@ import {
   APP_TIME_ZONE,
   approveSchema,
   buildCreateRequestSchema,
+  cancelSchema,
   completeSchema,
   listQuerySchema,
   rejectSchema,
   releaseSchema,
+  requestInfoSchema,
+  resubmitSchema,
   todayIn,
 } from '@flowdesk/shared';
 import type { FastifyInstance } from 'fastify';
@@ -93,6 +96,30 @@ export function registerRequests(
       request.demoSession!.actor,
       id,
       completeSchema.parse(request.body),
+    );
+  });
+  app.post('/requests/:id/request_info', protectedRoute, (request) => {
+    const id = requestId(request.params);
+    return requests.requestInfo(
+      request.demoSession!.actor,
+      id,
+      requestInfoSchema.parse(request.body),
+    );
+  });
+  app.post('/requests/:id/resubmit', protectedRoute, (request) => {
+    const id = requestId(request.params);
+    return requests.resubmit(
+      request.demoSession!.actor,
+      id,
+      resubmitSchema.parse(request.body),
+    );
+  });
+  app.post('/requests/:id/cancel', protectedRoute, (request) => {
+    const id = requestId(request.params);
+    return requests.cancel(
+      request.demoSession!.actor,
+      id,
+      cancelSchema.parse(request.body),
     );
   });
 }
