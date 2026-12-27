@@ -58,6 +58,7 @@ const first: RequestSummary = {
   status: 'approved',
   requester: user,
   createdAt: '2026-11-22T15:00:00Z',
+  neededBy: null,
 };
 
 afterEach(() => {

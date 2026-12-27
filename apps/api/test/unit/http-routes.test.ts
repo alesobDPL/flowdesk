@@ -373,13 +373,22 @@ it('tour reads only the resolved scope', async () => {
     assigned: false,
     completed: false,
   };
+  const request = {
+    id: 'request',
+    code: 'FD-0006',
+    status: 'approved' as const,
+  };
   const get = vi.spyOn(tour, 'getTourProgress').mockResolvedValue(progress);
+  const getRequest = vi
+    .spyOn(tour, 'getTourRequest')
+    .mockResolvedValue(request);
   const app = await makeApp();
   const response = await app.inject({
     url: '/api/v1/demo/tour?scopeId=foreign',
     headers: auth,
   });
   expect(response.statusCode).toBe(200);
-  expect(response.json()).toEqual(progress);
+  expect(response.json()).toEqual({ ...progress, request });
   expect(get).toHaveBeenCalledWith(db, session.actor.scopeId);
+  expect(getRequest).toHaveBeenCalledWith(db, session.actor.scopeId);
 });

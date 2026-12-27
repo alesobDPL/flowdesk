@@ -22,6 +22,7 @@ export type RequestSummary = {
   status: RequestStatus;
   requester: UserRef;
   createdAt: string;
+  neededBy: string | null;
 };
 
 export type RequestEventDto = {
@@ -37,7 +38,6 @@ export type RequestEventDto = {
 export type RequestDetail = RequestSummary & {
   accessDetail: string | null;
   justification: string;
-  neededBy: string | null;
   comments: string | null;
   approver: UserRef;
   assignee: UserRef | null;
@@ -70,6 +70,10 @@ export type TourProgress = {
   assigned: boolean;
   completed: boolean;
 };
+
+export type TourRequest = { id: string; code: string; status: RequestStatus };
+
+export type TourState = TourProgress & { request: TourRequest | null };
 
 export type ApiErrorBody = {
   error: {

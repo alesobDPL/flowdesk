@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import {
+  addCalendarDays,
+  APP_TIME_ZONE,
   DEMO_IDENTITIES,
+  todayIn,
   type DemoIdentity,
   type Locale,
   type Role,
@@ -132,6 +135,7 @@ export class DemoSpaceService {
       approverId: userIds.approver,
     });
 
+    const today = todayIn(APP_TIME_ZONE, now);
     for (const sample of content.samples) {
       const requestId = randomUUID();
       const createdAt = new Date(now.getTime() - sample.daysAgo * day);
@@ -198,6 +202,10 @@ export class DemoSpaceService {
         softwareName: sample.softwareName,
         accessLevel: sample.accessLevel,
         justification: sample.justification,
+        neededBy:
+          sample.neededInDays === null
+            ? null
+            : addCalendarDays(today, sample.neededInDays),
         status: sample.status,
         decisionComment: sample.decisionComment,
         decidedAt,

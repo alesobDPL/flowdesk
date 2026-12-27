@@ -13,7 +13,7 @@ import type {
   DemoIdentity,
   Locale,
   SessionInfo,
-  TourProgress,
+  TourState,
   CreateRequestInput,
   Page,
   RequestSummary,
@@ -92,10 +92,10 @@ export function useResetDemo(): UseMutationResult<
   });
 }
 
-export function useTour(): UseQueryResult<TourProgress, ApiClientError> {
+export function useTour(): UseQueryResult<TourState, ApiClientError> {
   return useQuery({
     queryKey: ['tour'],
-    queryFn: () => apiFetch<TourProgress>('/demo/tour'),
+    queryFn: () => apiFetch<TourState>('/demo/tour'),
     retry: false,
   });
 }
