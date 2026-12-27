@@ -13,6 +13,7 @@ import { errorMessageKey } from '../lib/error-messages';
 import { Countdown } from './countdown';
 import { IdentitySwitcher } from './identity-switcher';
 import { LanguageSelector } from './language-selector';
+import { TourGuide } from './tour-guide';
 import { TourPanel } from './tour-panel';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
@@ -110,12 +111,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       className="inline-flex items-center gap-2 rounded-md text-lg font-semibold tracking-tight outline-none ring-ring ring-offset-2 focus-visible:ring-2"
     >
       <BrandMark />
-      {t('common.brand')}
+      <span className="max-[374px]:sr-only">{t('common.brand')}</span>
     </Link>
   );
 
   return (
-    <div className="relative isolate grid min-h-svh grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_1fr] [grid-template-areas:'header'_'context'_'main'] md:grid-cols-[15.5rem_minmax(0,1fr)] md:grid-rows-[3.5rem_1fr] md:[grid-template-areas:'sidebar_header'_'sidebar_main']">
+    <div className="relative isolate grid min-h-svh grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_auto_1fr] [grid-template-areas:'header'_'context'_'guide'_'main'] md:grid-cols-[15.5rem_minmax(0,1fr)] md:grid-rows-[3.5rem_auto_1fr] md:[grid-template-areas:'sidebar_header'_'sidebar_guide'_'sidebar_main']">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 left-0 -z-10 hidden w-[15.5rem] border-r bg-card md:block"
@@ -242,6 +243,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Card>
         </div>
       </div>
+      <TourGuide session={info} />
       <main
         id="main"
         tabIndex={-1}

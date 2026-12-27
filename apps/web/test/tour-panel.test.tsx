@@ -20,6 +20,7 @@ it('shows nine steps and only four checkboxes driven by server progress', async 
         decided: false,
         assigned: true,
         completed: false,
+        request: null,
       }),
     ),
   );

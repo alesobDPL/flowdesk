@@ -3,10 +3,8 @@
 import { useId } from 'react';
 import { DEMO_IDENTITIES, type SessionInfo } from '@flowdesk/shared';
 import { useTranslations } from 'next-intl';
-import { useRouter } from '../i18n/navigation';
-import { homePathFor } from '../lib/app-routing';
-import { useSwitchIdentity } from '../lib/queries';
 import { errorMessageKey } from '../lib/error-messages';
+import { useIdentityChange } from '../lib/use-identity-change';
 import { Label } from './ui/label';
 import {
   Select,
@@ -19,8 +17,7 @@ import {
 export function IdentitySwitcher({ session }: { session: SessionInfo }) {
   const id = useId();
   const t = useTranslations();
-  const router = useRouter();
-  const change = useSwitchIdentity();
+  const { change, switching, error } = useIdentityChange();
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <Label htmlFor={id} className="text-xs text-muted-foreground">
@@ -28,21 +25,18 @@ export function IdentitySwitcher({ session }: { session: SessionInfo }) {
       </Label>
       <Select
         value={session.activeIdentity}
-        disabled={change.isPending}
+        disabled={switching}
         onValueChange={(value) => {
           const identity = DEMO_IDENTITIES.find(
             (identity) => identity === value,
           );
-          if (identity && identity !== session.activeIdentity)
-            change.mutate(identity, {
-              onSuccess: () => router.replace(homePathFor(identity)),
-            });
+          if (identity && identity !== session.activeIdentity) change(identity);
         }}
       >
         <SelectTrigger
           id={id}
-          aria-busy={change.isPending}
-          aria-describedby={change.isError ? `${id}-error` : undefined}
+          aria-busy={switching}
+          aria-describedby={error ? `${id}-error` : undefined}
           className="h-auto min-h-10 w-full min-w-0 max-w-full text-left [&>span]:min-w-0 [&>svg]:shrink-0"
         >
           <SelectValue>
@@ -60,13 +54,13 @@ export function IdentitySwitcher({ session }: { session: SessionInfo }) {
           ))}
         </SelectContent>
       </Select>
-      {change.isError && (
+      {error && (
         <p
           id={`${id}-error`}
           role="alert"
           className="max-w-sm text-sm text-destructive"
         >
-          {t(errorMessageKey(change.error.code ?? 'INTERNAL_ERROR'))}
+          {t(errorMessageKey(error.code ?? 'INTERNAL_ERROR'))}
         </p>
       )}
     </div>

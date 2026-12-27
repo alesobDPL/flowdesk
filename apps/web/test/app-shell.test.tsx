@@ -69,6 +69,7 @@ function show(children: ReactNode = <h1>{es.app.nav.approvals}</h1>) {
               decided: false,
               assigned: false,
               completed: false,
+              request: null,
             }
           : path === '/api/v1/demo/spaces/reset'
             ? {
