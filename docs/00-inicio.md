@@ -2,13 +2,14 @@
 
 Flujo de solicitudes de acceso a software: el empleado solicita, el aprobador decide y TI registra la concesión manual. Demo pública de portafolio con datos ficticios: <https://flowdesk.alejandrosobarzo.cl/es>.
 
-## Estado actual · actualizado 2026-12-26
+## Estado actual · actualizado 2026-12-27
 
 - **Fase:** implementación. Entrega 1 (Cimientos) de la [hoja de ruta](hoja-de-ruta.md), en la rama `feat/cimientos`.
 - **Aprobado el 2026-12-25:** [diseño](superpowers/specs/2026-12-25-flowdesk-cimientos-design.md) y [plan](superpowers/plans/2026-12-25-flowdesk-cimientos.md). Alertas de Dependabot activas; PR #4 y #5 fusionados.
-- **Encargos:** lotes 1 a 3 (T1–T7 y el ajuste de tiempos de dos pruebas) aceptados el 2026-12-26 e integrados. `pnpm test`: 506 de 506.
+- **Encargos:** lotes 1 a 3 (T1–T7 y el ajuste de tiempos de dos pruebas) aceptados e integrados el 2026-12-26. T8 (guía de despliegue) hecha el 2026-12-27.
+- **Cierre (2026-12-27):** formato, lint, tipos y 376 pruebas sin Docker en verde; auditorías sin altas ni críticas; revisión final sin defectos bloqueantes (Propuesto, informe privado). Integración y e2e sin correr hoy.
 - **Bloqueos:** ninguno.
-- **Siguiente paso:** Claude: T8 (guía de despliegue) y cierre de la entrega (`pnpm test:e2e`, `pnpm audit`, revisión final). Sin push ni merge a `main`.
+- **Siguiente paso:** propietario: decidir si la e2e se corre en local o en la CI del PR, y autorizar G3 (subir la rama y abrir el PR). La e2e completa debe pasar antes de G4.
 - **Última bitácora:** `privado/bitacora/2026-12-26-1543-integracion-lote-3.md` (privada).
 
 <!-- Fases: descubrimiento | diseño | plan | implementación | revisión | despliegue | terminado.
