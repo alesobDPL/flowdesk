@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import {
   expect,
+  messages,
   openRequest,
   paths,
   startDemo,
@@ -10,6 +11,11 @@ import {
 } from './fixtures';
 
 test.use({ reducedMotion: 'reduce' });
+
+const expiredPaths = {
+  es: '/es/demo-caducada',
+  en: '/en/demo-expired',
+} as const;
 
 async function checkAccessibility(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();
@@ -20,52 +26,79 @@ async function checkAccessibility(page: Page) {
   ).toEqual([]);
 }
 
-test('has no serious or critical axe violations on the main screens in Spanish', async ({
-  page,
-}) => {
-  await test.step('welcome', async () => {
-    await page.goto('/es');
-    await expect(
-      page.getByRole('button', { name: 'Probar demo', exact: true }),
-    ).toBeEnabled();
-    await checkAccessibility(page);
-  });
-  await startDemo(page);
-  await test.step('list', async () => {
-    await checkAccessibility(page);
-  });
-  await test.step('form', async () => {
-    await page
-      .getByRole('link', { name: 'Nueva solicitud', exact: true })
-      .click();
-    await expect(
-      page.getByRole('textbox', {
-        name: 'Software o herramienta',
-        exact: true,
-      }),
-    ).toBeVisible();
-    await checkAccessibility(page);
-  });
-  await test.step('detail', async () => {
-    await page.goto(paths.es.list);
-    await openRequest(page, 'FD-0001');
-    await expect(
-      page.getByRole('list', { name: 'Historial', exact: true }),
-    ).toBeVisible();
-    await checkAccessibility(page);
-  });
-  await test.step('inbox', async () => {
-    await switchIdentity(page, 'approver');
-    await expect(
-      page.getByRole('link', { name: 'Abrir solicitud FD-0005', exact: true }),
-    ).toBeVisible();
-    await checkAccessibility(page);
-  });
-  await test.step('queue', async () => {
-    await switchIdentity(page, 'it_agent');
-    await expect(
-      page.getByRole('link', { name: 'Abrir solicitud FD-0004', exact: true }),
-    ).toBeVisible();
-    await checkAccessibility(page);
-  });
-});
+for (const locale of ['es', 'en'] as const)
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 375, height: 812 },
+  ])
+    test(`has no serious or critical axe violations on the main screens in ${locale} at ${viewport.width} px`, async ({
+      page,
+    }) => {
+      const t = messages[locale];
+      const openLink = (code: string) =>
+        page.getByRole('link', {
+          name: t.requests.open.replace('{code}', code),
+          exact: true,
+        });
+      await page.setViewportSize(viewport);
+
+      await test.step('welcome', async () => {
+        await page.goto(`/${locale}`);
+        await expect(
+          page.getByRole('button', { name: t.welcome.tryDemo, exact: true }),
+        ).toBeEnabled();
+        await checkAccessibility(page);
+      });
+      await startDemo(page, locale);
+      await test.step('list', async () => {
+        await checkAccessibility(page);
+      });
+      await test.step('form', async () => {
+        await page
+          .getByRole('link', { name: t.requests.new, exact: true })
+          .click();
+        await expect(
+          page.getByRole('textbox', {
+            name: t.requestForm.softwareName,
+            exact: true,
+          }),
+        ).toBeVisible();
+        await checkAccessibility(page);
+      });
+      await test.step('detail', async () => {
+        await page.goto(paths[locale].list);
+        await openRequest(page, 'FD-0001', locale);
+        await expect(
+          page.getByRole('list', { name: t.timeline.title, exact: true }),
+        ).toBeVisible();
+        await checkAccessibility(page);
+      });
+      await test.step('inbox', async () => {
+        await switchIdentity(page, 'approver', locale);
+        await expect(openLink('FD-0005')).toBeVisible();
+        await checkAccessibility(page);
+      });
+      await test.step('queue', async () => {
+        await switchIdentity(page, 'it_agent', locale);
+        await expect(openLink('FD-0004')).toBeVisible();
+        await checkAccessibility(page);
+      });
+      await test.step('not found', async () => {
+        await page.goto(`/${locale}/no-existe`);
+        await expect(
+          page.getByRole('heading', {
+            level: 1,
+            name: t.notFound.title,
+            exact: true,
+          }),
+        ).toBeVisible();
+        await checkAccessibility(page);
+      });
+      await test.step('expired demo', async () => {
+        await page.goto(expiredPaths[locale]);
+        await expect(
+          page.getByRole('button', { name: t.expired.start, exact: true }),
+        ).toBeEnabled();
+        await checkAccessibility(page);
+      });
+    });
