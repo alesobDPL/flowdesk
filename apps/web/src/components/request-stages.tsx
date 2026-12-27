@@ -55,7 +55,7 @@ export function RequestStages({ request }: { request: RequestDetail }) {
                 )}
                 <span
                   aria-hidden="true"
-                  className={cn('relative bg-card px-1', color)}
+                  className={cn('relative z-10 bg-card px-1', color)}
                 >
                   <Icon className="size-5" />
                 </span>
