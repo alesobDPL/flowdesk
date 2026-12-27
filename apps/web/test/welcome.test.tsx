@@ -94,7 +94,7 @@ it.each([
   {
     locale: 'es' as const,
     title: 'Tres perspectivas',
-    roles: ['Empleada', 'Aprobador', 'TI'],
+    roles: ['Empleado', 'Aprobador', 'TI'],
   },
   {
     locale: 'en' as const,
