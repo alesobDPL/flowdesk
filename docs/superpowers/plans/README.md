@@ -10,3 +10,4 @@ Cada plan se guarda como `YYYY-MM-DD-<tema>.md` y parte de un diseño aprobado. 
 | [Rediseño visual](2026-11-23-flowdesk-visual-redesign.md) | 2026-11-23 | Completado el 2026-11-23 |
 | [Cimientos](2026-12-25-flowdesk-cimientos.md) | 2026-12-25 | Aprobado el 2026-12-25 |
 | [Primera impresión](2026-12-27-flowdesk-primera-impresion.md) | 2026-12-27 | Aprobado (delegado, 2026-12-27) |
+| [Ciclo de la solicitud](2026-12-27-flowdesk-ciclo-solicitud.md) | 2026-12-27 | Aprobado (delegado, 2026-12-27) |

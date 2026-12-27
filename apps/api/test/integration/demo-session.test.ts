@@ -1,4 +1,4 @@
-import { DEMO_IDENTITIES, type Locale } from '@flowdesk/shared';
+import { DEMO_IDENTITIES, type EventType, type Locale } from '@flowdesk/shared';
 import { and, asc, eq } from 'drizzle-orm';
 import { beforeEach, expect, it } from 'vitest';
 import { loadConfig } from '../../src/config.js';
@@ -27,6 +27,16 @@ const minute = 60_000;
 const day = 24 * 60 * minute;
 let now: Date;
 const clock = () => now;
+const infoRounds: Record<Locale, { question: string; answer: string }> = {
+  es: {
+    question: '¿A qué proyecto de Jira necesitas acceso?',
+    answer: 'Al proyecto Campañas, para seguir las tareas de mi equipo.',
+  },
+  en: {
+    question: 'Which Jira project do you need access to?',
+    answer: "The Campaigns project, to track my team's tasks.",
+  },
+};
 const config = loadConfig({
   DATABASE_URL: 'postgresql://demo:example@localhost/demo',
 });
@@ -122,10 +132,21 @@ it.each<Locale>(['es', 'en'])(
     const expectedEvents = [
       ['created', 'approved', 'assigned', 'completed'],
       ['created', 'rejected'],
-      ['created', 'approved', 'assigned'],
+      ['created', 'info_requested', 'resubmitted', 'approved', 'assigned'],
       ['created', 'approved'],
       ['created'],
     ];
+    const actorByEvent: Record<EventType, string> = {
+      created: employee.id,
+      info_requested: approver.id,
+      resubmitted: employee.id,
+      approved: approver.id,
+      rejected: approver.id,
+      assigned: agent.id,
+      released: agent.id,
+      completed: agent.id,
+      cancelled: employee.id,
+    };
     for (const [index, sample] of samples.entries()) {
       expect(sample).toMatchObject({
         demoSpaceId: session.spaceId,
@@ -146,13 +167,7 @@ it.each<Locale>(['es', 'en'])(
       for (const event of events) {
         expect(event.demoSpaceId).toBe(session.spaceId);
         expect(event.fromStatus).toBe(status);
-        expect(event.actorId).toBe(
-          event.type === 'created'
-            ? employee.id
-            : event.type === 'approved' || event.type === 'rejected'
-              ? approver.id
-              : agent.id,
-        );
+        expect(event.actorId).toBe(actorByEvent[event.type]);
         status = event.toStatus;
         expect(event.createdAt.getTime()).toBeGreaterThanOrEqual(
           start.getTime() - 10 * day,
@@ -163,6 +178,7 @@ it.each<Locale>(['es', 'en'])(
         expect(event.createdAt.getMilliseconds()).toBe(123);
       }
       expect(status).toBe(sample.status);
+      expect(sample.version).toBe(events.length - 1);
       expect(sample.createdAt).toEqual(events[0]?.createdAt);
       expect(sample.updatedAt).toEqual(events.at(-1)?.createdAt);
       expect(sample.decidedAt).toEqual(
@@ -175,6 +191,25 @@ it.each<Locale>(['es', 'en'])(
       if (sample.status === 'rejected')
         expect(sample.decisionComment?.length).toBeGreaterThanOrEqual(10);
     }
+    const jira = samples[2]!;
+    const history = await db
+      .select()
+      .from(requestEvents)
+      .where(eq(requestEvents.requestId, jira.id))
+      .orderBy(asc(requestEvents.createdAt));
+    expect(
+      history.map((e) => [
+        (e.createdAt.getTime() - jira.createdAt.getTime()) / minute,
+        e.note,
+      ]),
+    ).toEqual([
+      [0, null],
+      [20, infoRounds[locale].question],
+      [40, infoRounds[locale].answer],
+      [60, jira.decisionComment],
+      [120, null],
+    ]);
+    expect(jira.version).toBe(4);
     expect(await db.select().from(sessions)).toEqual([
       expect.objectContaining({
         demoSpaceId: session.spaceId,

@@ -1,10 +1,13 @@
 import {
   DEMO_IDENTITIES,
+  REQUEST_STATUSES,
   type DemoIdentity,
   type RequestStatus,
   type TourRequest,
 } from '@flowdesk/shared';
 import { describe, expect, it } from 'vitest';
+import en from '../messages/en.json';
+import es from '../messages/es.json';
 import { guideStep, type GuideStep } from '../src/lib/guide';
 
 const tracked = (status: RequestStatus): TourRequest => ({
@@ -49,6 +52,26 @@ const rows: Row[] = [
     'rejected',
     ['employee'],
     { step: 2, message: 'rejected', action: { kind: 'form' } },
+  ],
+  [
+    'cancelled',
+    others('employee'),
+    { step: 1, message: 'cancelled', action: switchTo('employee') },
+  ],
+  [
+    'cancelled',
+    ['employee'],
+    { step: 2, message: 'cancelled', action: { kind: 'form' } },
+  ],
+  [
+    'needs_info',
+    others('employee'),
+    { step: 5, message: 'toRequester', action: switchTo('employee') },
+  ],
+  [
+    'needs_info',
+    ['employee'],
+    { step: 5, message: 'resubmit', action: openTracked },
   ],
   [
     'pending_approval',
@@ -101,7 +124,7 @@ describe('guideStep', () => {
       ).toEqual(expected);
   });
 
-  it.each([null, 'rejected'] as const)(
+  it.each([null, 'rejected', 'cancelled'] as const)(
     'has no step 2 action on the form (%s)',
     (status) => {
       const step = guideStep(status && tracked(status), 'employee', form);
@@ -112,6 +135,7 @@ describe('guideStep', () => {
 
   it.each([
     ['pending_approval', 'approver', 5],
+    ['needs_info', 'employee', 5],
     ['approved', 'it_agent', 7],
     ['in_progress', 'it_agent', 8],
   ] as const)(
@@ -125,6 +149,20 @@ describe('guideStep', () => {
       );
     },
   );
+
+  it('covers every status', () => {
+    const sentToTechnician = new Set<RequestStatus>();
+    for (const status of REQUEST_STATUSES)
+      for (const identity of DEMO_IDENTITIES) {
+        const { message, action } = guideStep(tracked(status), identity, list);
+        const label = `${status} as ${identity}`;
+        expect(es.guide.messages, label).toHaveProperty(message);
+        expect(en.guide.messages, label).toHaveProperty(message);
+        if (action?.kind === 'switch' && action.identity === 'it_agent')
+          sentToTechnician.add(status);
+      }
+    expect([...sentToTechnician]).toEqual(['approved', 'in_progress']);
+  });
 
   it('finishes when the employee opens the completed request', () => {
     expect(guideStep(tracked('completed'), 'employee', detail)).toEqual({

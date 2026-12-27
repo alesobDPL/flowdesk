@@ -13,7 +13,9 @@ import {
   APP_TIME_ZONE,
   todayIn,
   type DemoIdentity,
+  type RequestAction,
   type RequestDetail,
+  type RequestEventDto,
   type RequestStatus,
 } from '@flowdesk/shared';
 import { toast } from 'sonner';
@@ -403,6 +405,8 @@ it.each<RequestStatus>([
   'in_progress',
   'completed',
   'rejected',
+  'needs_info',
+  'cancelled',
 ])('keeps the %s status text once in main', async (status) => {
   const assigned = status === 'in_progress' || status === 'completed';
   stubDetail({
@@ -439,3 +443,277 @@ it.each([
     ).toBeTruthy();
   },
 );
+
+it('places cancel at the end of the data card', async () => {
+  stubDetail({ status: 'approved', allowedActions: ['cancel'] });
+  show();
+  const data = await screen.findByRole('region', {
+    name: es.requestDetail.data,
+  });
+  const button = within(data).getByRole('button', { name: es.actions.cancel });
+  expect(
+    data.querySelector('dl')!.compareDocumentPosition(button) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(
+    screen.queryByRole('region', { name: es.requestDetail.actions }),
+  ).toBeNull();
+});
+
+const asked: RequestEventDto = {
+  id: 3,
+  type: 'info_requested',
+  actor: approver,
+  fromStatus: 'pending_approval',
+  toStatus: 'needs_info',
+  note: '¿Para qué equipo es el acceso?\n<b>Responde hoy</b>',
+  createdAt: '2026-11-22T15:20:00Z',
+};
+const replied: RequestEventDto = {
+  id: 4,
+  type: 'resubmitted',
+  actor: employee,
+  fromStatus: 'needs_info',
+  toStatus: 'pending_approval',
+  note: 'Es para el equipo web.',
+  createdAt: '2026-11-22T15:30:00Z',
+};
+
+function questionCard() {
+  return screen.queryByRole('region', { name: es.requestDetail.question });
+}
+
+it.each<{
+  status: RequestStatus;
+  events: RequestEventDto[];
+  action: RequestAction;
+}>([
+  { status: 'needs_info', events: [asked], action: 'resubmit' },
+  { status: 'pending_approval', events: [asked, replied], action: 'approve' },
+])(
+  "shows the approver's question on a $status request",
+  async ({ status, events, action }) => {
+    stubDetail({ status, events, allowedActions: [action] });
+    show();
+    await screen.findByRole('heading', { level: 1 });
+    const card = questionCard()!;
+    expect(card).not.toBeNull();
+    const shown = [...card.querySelectorAll('p.whitespace-pre-wrap')];
+    expect(shown.map((element) => element.textContent)).toEqual(
+      events.map((event) => event.note),
+    );
+    expect(card.querySelector('b')).toBeNull();
+    expect(
+      [...card.querySelectorAll('time')].map((time) => time.dateTime),
+    ).toEqual(events.map((event) => event.createdAt));
+    for (const event of events)
+      expect(
+        within(card).getByText(event.actor.displayName, { exact: false }),
+      ).toBeDefined();
+    const stages = screen.getByRole('list', { name: es.stages.title });
+    const actions = screen.getByRole('region', {
+      name: es.requestDetail.actions,
+    });
+    expect(
+      stages.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      card.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  },
+);
+
+it.each<{ status: RequestStatus; events: RequestEventDto[] }>([
+  { status: 'approved', events: [asked, replied] },
+  { status: 'cancelled', events: [asked] },
+  { status: 'pending_approval', events: request.events },
+])(
+  "does not show the approver's question on a $status request",
+  async ({ status, events }) => {
+    stubDetail({ status, events, allowedActions: [] });
+    show();
+    await screen.findByRole('heading', { level: 1 });
+    expect(questionCard()).toBeNull();
+  },
+);
+
+it('hides technician rows on a cancelled request', async () => {
+  stubDetail({ status: 'cancelled', allowedActions: [] });
+  show();
+  const people = await findPeople();
+  expect(people.getByText(es.requestDetail.approver)).toBeDefined();
+  expect(people.queryByText(es.requestDetail.assignee)).toBeNull();
+  expect(people.queryByText(es.requestDetail.completedBy)).toBeNull();
+});
+
+// The detail changes to `after` once the action is accepted.
+function stubAction(
+  before: Partial<RequestDetail>,
+  after: Partial<RequestDetail>,
+  identity?: DemoIdentity,
+): void {
+  let done = false;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation((path: string, init: RequestInit) => {
+      if (path === '/api/v1/session')
+        return Promise.resolve(sessionResponse(identity));
+      if (init.method === 'POST') done = true;
+      return Promise.resolve(
+        Response.json({ ...request, ...(done ? after : before) }),
+      );
+    }),
+  );
+}
+
+async function run(action: RequestAction, text?: string) {
+  await userEvent.click(
+    await screen.findByRole('button', { name: es.actions[action] }),
+  );
+  if (text === undefined) return;
+  const dialog = within(screen.getByRole('dialog'));
+  await userEvent.type(dialog.getByRole('textbox'), text);
+  await userEvent.click(
+    dialog.getByRole('button', { name: es.actions[action] }),
+  );
+}
+
+it.each<{
+  action: RequestAction;
+  text?: string;
+  before: Partial<RequestDetail>;
+  after: Partial<RequestDetail>;
+}>([
+  {
+    action: 'resubmit',
+    text: 'Es para el equipo web.',
+    before: {
+      status: 'needs_info',
+      events: [asked],
+      allowedActions: ['resubmit', 'cancel'],
+    },
+    after: {
+      status: 'pending_approval',
+      events: [asked, replied],
+      allowedActions: ['cancel'],
+    },
+  },
+  {
+    action: 'request_info',
+    text: '¿Para qué equipo es el acceso?',
+    before: {
+      status: 'pending_approval',
+      allowedActions: ['approve', 'request_info', 'reject'],
+    },
+    after: { status: 'needs_info', events: [asked], allowedActions: [] },
+  },
+  {
+    action: 'assign',
+    before: { status: 'approved', allowedActions: ['assign'] },
+    after: {
+      status: 'in_progress',
+      assignee: technician,
+      allowedActions: ['release', 'complete'],
+    },
+  },
+])(
+  'moves focus to the heading when the trigger is gone after $action',
+  async ({ action, text, before, after }) => {
+    stubAction(before, after);
+    show();
+    await run(action, text);
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: es.actions[action] }),
+      ).toBeNull(),
+    );
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole('heading', { level: 1 }),
+      ),
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+  },
+);
+
+it('returns focus to the trigger when it is still there', async () => {
+  let finish: ((value: Response) => void) | undefined;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation((path: string, init: RequestInit) => {
+      if (path === '/api/v1/session') return Promise.resolve(sessionResponse());
+      if (init.method === 'POST')
+        return new Promise<Response>((resolve) => {
+          finish = resolve;
+        });
+      return Promise.resolve(Response.json(request));
+    }),
+  );
+  show();
+  const button = await screen.findByRole('button', {
+    name: es.actions.assign,
+  });
+  await userEvent.click(button);
+  button.blur();
+  expect(document.activeElement).not.toBe(button);
+  finish?.(
+    Response.json(
+      { error: { code: 'INTERNAL_ERROR', message: 'Failed.', details: {} } },
+      { status: 500 },
+    ),
+  );
+  await waitFor(() => expect(document.activeElement).toBe(button));
+  expect(screen.getByRole('alert').textContent).toBe(es.errors.INTERNAL_ERROR);
+});
+
+it('recovers from a conflict with the dialog open', async () => {
+  let conflicted = false;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation((path: string, init: RequestInit) => {
+      if (path === '/api/v1/session') return Promise.resolve(sessionResponse());
+      if (init.method === 'POST') {
+        conflicted = true;
+        return Promise.resolve(
+          Response.json(
+            {
+              error: {
+                code: 'INVALID_TRANSITION',
+                message: 'State changed.',
+                details: {},
+              },
+            },
+            { status: 409 },
+          ),
+        );
+      }
+      return Promise.resolve(
+        Response.json({
+          ...request,
+          status: conflicted ? 'in_progress' : 'approved',
+          assignee: conflicted ? technician : null,
+          allowedActions: conflicted ? [] : ['cancel'],
+        }),
+      );
+    }),
+  );
+  const notice = vi.spyOn(toast, 'info').mockReturnValue('notice');
+  show();
+  await userEvent.click(
+    await screen.findByRole('button', { name: es.actions.cancel }),
+  );
+  await userEvent.click(
+    within(screen.getByRole('dialog')).getByRole('button', {
+      name: es.actions.cancel,
+    }),
+  );
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(notice).toHaveBeenCalledWith(es.actions.changed);
+  expect(screen.getByText(es.statuses.in_progress)).toBeDefined();
+  expect(screen.queryByRole('alert')).toBeNull();
+  await waitFor(() =>
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', { level: 1 }),
+    ),
+  );
+});

@@ -47,6 +47,23 @@ afterEach(async () => {
   await app?.close();
 });
 
+async function askAboutTarget() {
+  await a.inject({
+    method: 'PUT',
+    url: '/api/v1/session/identity',
+    payload: { identity: 'approver' },
+  });
+  expect(
+    (
+      await a.inject({
+        method: 'POST',
+        url: `/api/v1/requests/${target.id}/request_info`,
+        payload: { message: 'Which team is this access for?' },
+      })
+    ).statusCode,
+  ).toBe(200);
+}
+
 it.each<[DemoIdentity, string]>([
   ['employee', 'detail'],
   ['it_agent', 'detail'],
@@ -55,6 +72,9 @@ it.each<[DemoIdentity, string]>([
   ['it_agent', 'assign'],
   ['it_agent', 'release'],
   ['it_agent', 'complete'],
+  ['approver', 'request_info'],
+  ['employee', 'resubmit'],
+  ['employee', 'cancel'],
 ])(
   'B %s cannot use %s on A request and leaves data unchanged',
   async (identity, action) => {
@@ -90,6 +110,8 @@ it.each<[DemoIdentity, string]>([
         ).toBe(200);
       }
     }
+    // Resubmitting only makes sense on a request that waits for a reply.
+    if (action === 'resubmit') await askAboutTarget();
     await b.inject({
       method: 'PUT',
       url: '/api/v1/session/identity',
@@ -110,7 +132,10 @@ it.each<[DemoIdentity, string]>([
       payload:
         action === 'detail'
           ? undefined
-          : { reason: 'Valid reason for the action.' },
+          : {
+              reason: 'Valid reason for the action.',
+              message: 'Valid message for the action.',
+            },
     });
     expect(response.statusCode).toBe(404);
     expect(response.json<ApiErrorBody>().error.code).toBe('NOT_FOUND');
@@ -148,6 +173,24 @@ it.each<[DemoIdentity, ListView[]]>([
     expect(page.items.length).toBeGreaterThan(0);
     expect(page.items.some((row) => aIds.has(row.id))).toBe(false);
   }
+});
+
+it('requests awaiting a reply in A never reach B', async () => {
+  await askAboutTarget();
+  await b.inject({
+    method: 'PUT',
+    url: '/api/v1/session/identity',
+    payload: { identity: 'approver' },
+  });
+  const url = '/api/v1/requests?view=approvals_waiting';
+  const own = await a.inject({ url });
+  expect(own.statusCode).toBe(200);
+  expect(own.json<Page<RequestSummary>>().items.map((row) => row.id)).toEqual([
+    target.id,
+  ]);
+  const foreign = await b.inject({ url });
+  expect(foreign.statusCode).toBe(200);
+  expect(foreign.json<Page<RequestSummary>>().items).toEqual([]);
 });
 
 it('tour of B unaffected by A', async () => {

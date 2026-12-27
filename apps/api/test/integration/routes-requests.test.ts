@@ -84,7 +84,7 @@ it('full tour through HTTP', async () => {
     code: 'FD-0006',
     status: 'pending_approval',
     isSample: false,
-    allowedActions: [],
+    allowedActions: ['cancel'],
   });
   expect(
     (

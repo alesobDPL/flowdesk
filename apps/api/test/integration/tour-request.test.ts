@@ -1,8 +1,10 @@
-import type {
-  CreateRequestInput,
-  DemoIdentity,
-  RequestStatus,
-  TourRequest,
+import {
+  REQUEST_STATUSES,
+  type CreateRequestInput,
+  type DemoIdentity,
+  type RequestDetail,
+  type RequestStatus,
+  type TourRequest,
 } from '@flowdesk/shared';
 import { and, eq } from 'drizzle-orm';
 import { beforeEach, expect, it } from 'vitest';
@@ -50,22 +52,46 @@ beforeEach(async () => {
   service = new RequestService(db, createDemoScopeHooks(config));
 });
 
+async function approve(id: string) {
+  return service.approve(await actor('approver'), id, { comment: null });
+}
+
+async function assign(id: string) {
+  await approve(id);
+  return service.assign(await actor('it_agent'), id);
+}
+
+async function reach(
+  status: RequestStatus,
+  id: string,
+): Promise<RequestDetail> {
+  switch (status) {
+    case 'pending_approval':
+      return service.get(await actor('employee'), id);
+    case 'needs_info':
+      return service.requestInfo(await actor('approver'), id, {
+        message: 'Which project do you need to open?',
+      });
+    case 'rejected':
+      return service.reject(await actor('approver'), id, {
+        reason: 'An existing editor covers this need.',
+      });
+    case 'approved':
+      return approve(id);
+    case 'in_progress':
+      return assign(id);
+    case 'completed':
+      await assign(id);
+      return service.complete(await actor('it_agent'), id, { note: null });
+    case 'cancelled':
+      return service.cancel(await actor('employee'), id, { reason: null });
+  }
+}
+
 // Creates a visitor request and moves it to the given status.
 async function visitorRequest(status: RequestStatus): Promise<TourRequest> {
   const { id, code } = await service.create(await actor('employee'), input);
-  if (status === 'rejected') {
-    await service.reject(await actor('approver'), id, {
-      reason: 'An existing editor covers this need.',
-    });
-  } else if (status !== 'pending_approval') {
-    await service.approve(await actor('approver'), id, { comment: null });
-    if (status !== 'approved') {
-      const agent = await actor('it_agent');
-      await service.assign(agent, id);
-      if (status === 'completed')
-        await service.complete(agent, id, { note: null });
-    }
-  }
+  expect((await reach(status, id)).status).toBe(status);
   return { id, code, status };
 }
 
@@ -97,15 +123,21 @@ it('is null without visitor requests', async () => {
 });
 
 it('returns the most advanced request', async () => {
-  const ranked: TourRequest[] = [];
-  for (const status of [
+  // In ranking order; rejected and cancelled share the last place.
+  const order = [
     'completed',
     'in_progress',
     'approved',
     'pending_approval',
+    'needs_info',
     'rejected',
-  ] as const)
-    ranked.push(await visitorRequest(status));
+    'cancelled',
+  ] as const;
+  expect([...order].sort()).toEqual([...REQUEST_STATUSES].sort());
+  const created: TourRequest[] = [];
+  for (const status of order) created.push(await visitorRequest(status));
+  // On that shared place the newer request, the cancelled one, goes first.
+  const ranked = [...created.slice(0, -2), ...created.slice(-2).reverse()];
   for (const winner of ranked) {
     expect(await getTourRequest(getTestDb(), spaceId)).toEqual(winner);
     await remove(winner.id);
@@ -123,6 +155,28 @@ it('prefers the newest request on a tie', async () => {
   // On the same date, the higher code wins.
   await setCreatedAt(higherCode.id, new Date('2026-11-22T16:00:00Z'));
   expect(await getTourRequest(getTestDb(), spaceId)).toEqual(higherCode);
+});
+
+it.each([
+  ['rejected', 'cancelled'],
+  ['cancelled', 'rejected'],
+] as const)(
+  'ties rejected and cancelled (%s, then %s)',
+  async (first, second) => {
+    const older = await visitorRequest(first);
+    const newer = await visitorRequest(second);
+    await setCreatedAt(older.id, new Date('2026-11-22T15:00:00Z'));
+    await setCreatedAt(newer.id, new Date('2026-11-22T16:00:00Z'));
+    expect(await getTourRequest(getTestDb(), spaceId)).toEqual(newer);
+  },
+);
+
+it('keeps following an active request after a cancellation', async () => {
+  const active = await visitorRequest('pending_approval');
+  const cancelled = await visitorRequest('cancelled');
+  await setCreatedAt(active.id, new Date('2026-11-22T15:00:00Z'));
+  await setCreatedAt(cancelled.id, new Date('2026-11-22T16:00:00Z'));
+  expect(await getTourRequest(getTestDb(), spaceId)).toEqual(active);
 });
 
 it('is isolated by space', async () => {

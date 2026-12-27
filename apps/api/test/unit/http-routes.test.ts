@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import type { ApiErrorBody, SessionInfo } from '@flowdesk/shared';
+import {
+  REQUEST_ACTIONS,
+  type ApiErrorBody,
+  type RequestAction,
+  type SessionInfo,
+} from '@flowdesk/shared';
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { loadConfig, type Config } from '../../src/config.js';
@@ -241,7 +246,7 @@ it.each([
   'GET /requests?view=mine',
   'POST /requests',
   `GET /requests/${randomUUID()}`,
-  ...['approve', 'reject', 'assign', 'release', 'complete'].map(
+  ...REQUEST_ACTIONS.map(
     (action) => `POST /requests/${randomUUID()}/${action}`,
   ),
   'GET /demo/tour',
@@ -258,14 +263,22 @@ it.each([
   expect(response.json<ApiErrorBody>().error.code).toBe('SESSION_REQUIRED');
 });
 
-it.each(['detail', 'approve', 'reject', 'assign', 'release', 'complete'])(
+const serviceMethods = {
+  detail: 'get',
+  approve: 'approve',
+  request_info: 'requestInfo',
+  reject: 'reject',
+  assign: 'assign',
+  release: 'release',
+  complete: 'complete',
+  resubmit: 'resubmit',
+  cancel: 'cancel',
+} as const satisfies Record<RequestAction | 'detail', keyof RequestService>;
+
+it.each(['detail', ...REQUEST_ACTIONS] as const)(
   'invalid UUID for %s is 404 before a service call',
   async (action) => {
-    const method =
-      action === 'detail'
-        ? 'get'
-        : (action as 'approve' | 'reject' | 'assign' | 'release' | 'complete');
-    const service = vi.spyOn(RequestService.prototype, method);
+    const service = vi.spyOn(RequestService.prototype, serviceMethods[action]);
     const app = await makeApp();
     const response = await app.inject({
       method: action === 'detail' ? 'GET' : 'POST',

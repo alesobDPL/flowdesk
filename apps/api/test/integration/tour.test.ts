@@ -110,6 +110,23 @@ it('a rejection counts as a decision', async () => {
   });
 });
 
+it('asking for information is not a decision', async () => {
+  const db = getTestDb();
+  const request = await service.create(await actor('employee'), input);
+  await service.requestInfo(await actor('approver'), request.id, {
+    message: 'Which project do you need to open?',
+  });
+  expect(await getTourProgress(db, spaceId)).toEqual({
+    ...empty,
+    created: true,
+  });
+  await service.cancel(await actor('employee'), request.id, { reason: null });
+  expect(await getTourProgress(db, spaceId)).toEqual({
+    ...empty,
+    created: true,
+  });
+});
+
 it('assignment progress persists after release', async () => {
   const request = await service.create(await actor('employee'), input);
   await service.approve(await actor('approver'), request.id, { comment: null });

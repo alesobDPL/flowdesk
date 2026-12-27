@@ -39,7 +39,14 @@ full page so the detail history is visible. They are generated with
 ## Features and guided tour
 
 - Employee request creation, status filtering, search and request details.
-- Approver inbox with approval comments and required rejection reasons.
+- Approver inbox with three tabs (pending, awaiting reply and decided), approval
+  comments and required rejection reasons.
+- Request information: the assigned approver asks about a pending request and the
+  employee replies and resubmits it. The submitted data does not change; question
+  and reply stay in the history.
+- Cancel: the requester withdraws a request that is pending, waiting for
+  information, or approved and unassigned, with an optional reason. It cannot be
+  undone.
 - IT queue with assignment, release with a reason, and completion notes.
 - History recording the actor, event, timestamp and optional note.
 - A guide bar that states the next step and takes you there, plus a tour panel.
@@ -58,6 +65,10 @@ Allow **3–5 minutes** for the guided tour:
 7. Open your request in the IT queue and choose **Assign to me**.
 8. Choose **Complete** and record that access was granted manually.
 9. Return to Laura and inspect the completed request and its four history entries.
+
+To try the rest of the cycle, open FD-0005 as Diego and choose **Request
+information**; switch to Laura and choose **Reply and resubmit** or **Cancel
+request**.
 
 The **Guided tour** panel checks off creation, decision, assignment and completion
 using visitor-created requests; samples do not count. **Reset demo** starts a
@@ -200,9 +211,10 @@ default web/API ports are 3100/4000; override `E2E_WEB_PORT` and `E2E_API_PORT` 
 the environment if needed. `DATABASE_URL` defaults to the local example URL.
 
 The Spanish tour runs on desktop Chromium and Pixel 7; the English tour runs on
-desktop. A separate guide-bar tour runs in both languages at 375 px. Tests cover continuation, reset, expiry, two isolated browser contexts
-and double submission. axe checks welcome, list, form, detail, inbox, queue, the
-404 page and the expired demo page in Spanish and English, at 1280 and 375 px,
+desktop. A separate guide-bar tour runs in both languages at 375 px. Requesting information, replying and cancelling are
+covered in both languages at 1280 and 375 px. Tests cover continuation, reset, expiry, two isolated browser contexts
+and double submission. axe checks welcome, list, form, detail (also while waiting
+for information), the reply dialog, inbox, queue, the 404 page and the expired demo page in Spanish and English, at 1280 and 375 px,
 for serious or critical violations. These checks do not
 replace a complete accessibility audit. [CI](.github/workflows/ci.yml) runs checks
 and e2e tests, retaining the Playwright report on failure.

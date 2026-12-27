@@ -1,15 +1,18 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { useIsMutating } from '@tanstack/react-query';
+import { useCallback, useRef } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
-import type { Locale } from '@flowdesk/shared';
+import type { Locale, RequestStatus } from '@flowdesk/shared';
 import { useRequest } from '../../../../../lib/queries';
 import { errorMessageKey } from '../../../../../lib/error-messages';
 import { formatDateTime } from '../../../../../lib/format';
 import { StatusBadge } from '../../../../../components/status-badge';
-import { RequestActions } from '../../../../../components/request-actions';
+import {
+  CancelRequest,
+  RequestActions,
+} from '../../../../../components/request-actions';
+import { ApproverQuestion } from '../../../../../components/approver-question';
 import { RequestTimeline } from '../../../../../components/request-timeline';
 import { RequestStages } from '../../../../../components/request-stages';
 import { BackLink } from '../../../../../components/back-link';
@@ -22,28 +25,24 @@ import {
   CardTitle,
 } from '../../../../../components/ui/card';
 
+// These requests ended before any technician could work on them.
+const closedWithoutAccess: Record<RequestStatus, boolean> = {
+  pending_approval: false,
+  needs_info: false,
+  rejected: true,
+  approved: false,
+  in_progress: false,
+  completed: false,
+  cancelled: true,
+};
+
 export default function RequestDetailPage() {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const { id } = useParams<{ id: string }>();
   const detail = useRequest(id);
-  const pendingMutations = useIsMutating();
   const heading = useRef<HTMLHeadingElement>(null);
-  const previous = useRef<{ id: string; hadActions: boolean } | null>(null);
-  const allowedActions = detail.data?.allowedActions;
-  useEffect(() => {
-    if (!allowedActions) return;
-    if (
-      previous.current?.id === id &&
-      previous.current.hadActions &&
-      allowedActions.length === 0
-    ) {
-      // The successful response can arrive before the dialog's pending work ends.
-      if (pendingMutations > 0) return;
-      heading.current?.focus();
-    }
-    previous.current = { id, hadActions: allowedActions.length > 0 };
-  }, [id, allowedActions, pendingMutations]);
+  const focusHeading = useCallback(() => heading.current?.focus(), []);
   if (detail.isPending) return <p role="status">{t('common.loading')}</p>;
   if (detail.isError) {
     if ([401, 403, 404].includes(detail.error.status))
@@ -68,14 +67,14 @@ export default function RequestDetailPage() {
   // the assignee only while it is in progress.
   const technician =
     request.status === 'completed' ? request.completedBy : request.assignee;
+  const closed = closedWithoutAccess[request.status];
   const showTechnician =
-    request.status !== 'rejected' &&
-    (request.status !== 'completed' || technician !== null);
+    !closed && (request.status !== 'completed' || technician !== null);
   const people = [
     { key: 'requester', user: request.requester },
     { key: 'approver', user: request.approver },
     ...(showTechnician ? [{ key: 'assignee' as const, user: technician }] : []),
-    ...(request.completedBy && request.status !== 'rejected'
+    ...(request.completedBy && !closed
       ? [{ key: 'completedBy' as const, user: request.completedBy }]
       : []),
   ] as const;
@@ -145,9 +144,10 @@ export default function RequestDetailPage() {
         </div>
       </header>
       <RequestStages request={request} />
+      <ApproverQuestion request={request} />
       <div className="flex min-w-0 flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
         <div className="contents lg:col-start-2 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
-          <RequestActions request={request} />
+          <RequestActions request={request} onTriggerGone={focusHeading} />
           <Card
             role="region"
             aria-labelledby="request-people"
@@ -203,6 +203,7 @@ export default function RequestDetailPage() {
                   </div>
                 ))}
               </dl>
+              <CancelRequest request={request} onTriggerGone={focusHeading} />
             </CardContent>
           </Card>
           <Card

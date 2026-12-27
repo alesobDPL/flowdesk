@@ -142,10 +142,12 @@
   },
   "statuses": {
     "pending_approval": "Pendiente de aprobación",
+    "needs_info": "Esperando información",
     "rejected": "Rechazada",
     "approved": "Aprobada · en cola de TI",
     "in_progress": "En ejecución",
-    "completed": "Completada"
+    "completed": "Completada",
+    "cancelled": "Cancelada"
   },
   "accessLevels": {
     "read": "Lectura",
@@ -199,10 +201,13 @@
   },
   "actions": {
     "approve": "Aprobar",
+    "request_info": "Pedir información",
     "reject": "Rechazar",
     "assign": "Asignarme",
     "release": "Liberar",
     "complete": "Completar",
+    "resubmit": "Responder y reenviar",
+    "cancel": "Cancelar solicitud",
     "saving": "Guardando…",
     "changed": "La solicitud ha cambiado. Se ha actualizado el detalle."
   },
@@ -211,24 +216,34 @@
       "reject": "Motivo de rechazo",
       "release": "Motivo de liberación",
       "approve": "Comentario (opcional)",
-      "complete": "Nota de finalización (opcional)"
+      "complete": "Nota de finalización (opcional)",
+      "request_info": "¿Qué información necesitas?",
+      "resubmit": "Tu respuesta",
+      "cancel": "Motivo de la cancelación (opcional)"
     },
     "descriptions": {
       "reject": "Indica por qué rechazas esta solicitud. El motivo quedará en su historial.",
       "release": "Explica por qué liberas la solicitud. Volverá a estar disponible en la cola de TI.",
       "approve": "Confirma la aprobación. La solicitud pasará a la cola de TI.",
-      "complete": "Confirma que el acceso se concedió manualmente. Esta acción registra la finalización."
+      "complete": "Confirma que el acceso se concedió manualmente. Esta acción registra la finalización.",
+      "request_info": "La solicitud quedará en espera hasta que el empleado responda. La consulta quedará en su historial.",
+      "resubmit": "La solicitud volverá al aprobador con tu respuesta. Los datos que enviaste no cambian.",
+      "cancel": "La solicitud se cerrará sin conceder el acceso. Esta acción no se puede deshacer."
     },
     "requiredHint": "Entre 10 y 500 caracteres, sin contar espacios iniciales o finales.",
-    "optionalHint": "Hasta 500 caracteres. No incluyas contraseñas ni credenciales."
+    "optionalHint": "Hasta 500 caracteres. No incluyas contraseñas ni credenciales.",
+    "keepRequest": "Conservar solicitud"
   },
   "events": {
     "created": "Solicitud creada",
+    "info_requested": "Se pidió información",
+    "resubmitted": "Solicitud reenviada",
     "approved": "Solicitud aprobada",
     "rejected": "Solicitud rechazada",
     "assigned": "Solicitud asignada",
     "released": "Solicitud liberada",
-    "completed": "Solicitud completada"
+    "completed": "Solicitud completada",
+    "cancelled": "Solicitud cancelada"
   },
   "timeline": {
     "title": "Historial",
@@ -239,6 +254,7 @@
     "data": "Información de la solicitud",
     "people": "Responsables",
     "actions": "Acciones",
+    "question": "Consulta del aprobador",
     "requester": "Solicitante",
     "approver": "Aprobador",
     "assignee": "Técnico asignado",
@@ -255,8 +271,10 @@
   },
   "inbox": {
     "pending": "Pendientes",
+    "waiting": "En espera de respuesta",
     "decided": "Decididas",
     "emptyPending": "No hay solicitudes pendientes de tu decisión.",
+    "emptyWaiting": "No hay solicitudes esperando respuesta.",
     "emptyDecided": "Aún no has decidido ninguna solicitud."
   },
   "queue": {
@@ -299,7 +317,9 @@
       "in_progress": "Siguiente: {technician} registra que concedió el acceso.",
       "completed": "{technician} registró el acceso. No quedan pasos.",
       "completedUnknown": "Un técnico de TI registró el acceso. No quedan pasos.",
-      "rejected": "{approver} rechazó la solicitud. El motivo está en el historial."
+      "rejected": "{approver} rechazó la solicitud. El motivo está en el historial.",
+      "needs_info": "Siguiente: {requester} responde a la consulta de {approver}.",
+      "cancelled": "{requester} canceló la solicitud. No quedan pasos."
     }
   },
   "guide": {
@@ -320,7 +340,10 @@
       "complete": "Abre {code} y pulsa Completar para registrar el acceso.",
       "toEmployee": "{code} está lista. Vuelve al empleado para ver el resultado.",
       "review": "Abre {code} para ver su estado final y su historial.",
-      "finished": "Recorrido completado. El historial de {code} muestra cada paso."
+      "finished": "Recorrido completado. El historial de {code} muestra cada paso.",
+      "toRequester": "{code} necesita una respuesta. Cambia al empleado.",
+      "resubmit": "Abre {code} y pulsa Responder y reenviar.",
+      "cancelled": "{code} se canceló. Crea otra solicitud para continuar."
     }
   },
   "notFound": {

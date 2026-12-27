@@ -380,7 +380,7 @@ Los logs se definen una vez en un ancla `x-logging`. Lo común de `api` y `migra
 
 ### T9: Errores de enrutado con límite e IP real (D11; R1)
 
-Enmienda del 2026-12-27. **Aprobado el 2026-12-27 por delegación del propietario; pendiente de su revisión**. Lee [§13 del diseño](../specs/2026-12-25-flowdesk-cimientos-design.md#13-enmienda-del-2026-12-27-d11). Las Global Constraints se mantienen.
+Enmienda del 2026-12-27. **Aprobado el 2026-12-27 por delegación del propietario; ratificado por él el 2026-12-27**. Lee [§13 del diseño](../specs/2026-12-25-flowdesk-cimientos-design.md#13-enmienda-del-2026-12-27-d11). Las Global Constraints se mantienen.
 
 **Archivos permitidos:** `apps/api/src/http/app.ts`, `apps/api/src/http/errors.ts`, `apps/api/src/http/logging.ts` y el nuevo `apps/api/test/unit/http-routing-errors.test.ts`. Ningún otro.
 

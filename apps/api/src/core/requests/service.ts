@@ -4,6 +4,7 @@ import type {
   Page,
   RequestAction,
   RequestDetail,
+  RequestStatus,
   RequestSummary,
   Role,
 } from '@flowdesk/shared';
@@ -35,6 +36,7 @@ export interface ScopeHooks {
 const viewRoles: Record<ListQuery['view'], Role> = {
   mine: 'requester',
   approvals_pending: 'approver',
+  approvals_waiting: 'approver',
   approvals_decided: 'approver',
   queue: 'it_agent',
   assigned: 'it_agent',
@@ -47,7 +49,41 @@ const eventTypes: Record<RequestAction, EventType> = {
   assign: 'assigned',
   release: 'released',
   complete: 'completed',
+  request_info: 'info_requested',
+  resubmit: 'resubmitted',
+  cancel: 'cancelled',
 };
+
+// The columns each action writes besides the event.
+function transitionChanges(
+  action: RequestAction,
+  status: RequestStatus,
+  actorId: string,
+  note: string | null,
+  now: Date,
+): RequestChanges {
+  switch (action) {
+    case 'approve':
+    case 'reject':
+      return { status, decisionComment: note, decidedAt: now };
+    case 'assign':
+      return { status, assigneeId: actorId };
+    case 'release':
+      return { status, assigneeId: null };
+    case 'complete':
+      return {
+        status,
+        assigneeId: null,
+        completedBy: actorId,
+        completedAt: now,
+        completionNote: note,
+      };
+    case 'request_info':
+    case 'resubmit':
+    case 'cancel':
+      return { status };
+  }
+}
 
 export class RequestService {
   constructor(
@@ -162,6 +198,30 @@ export class RequestService {
     return this.transition(actor, id, 'complete', input.note);
   }
 
+  requestInfo(
+    actor: Actor,
+    id: string,
+    input: { message: string },
+  ): Promise<RequestDetail> {
+    return this.transition(actor, id, 'request_info', input.message);
+  }
+
+  resubmit(
+    actor: Actor,
+    id: string,
+    input: { message: string },
+  ): Promise<RequestDetail> {
+    return this.transition(actor, id, 'resubmit', input.message);
+  }
+
+  cancel(
+    actor: Actor,
+    id: string,
+    input: { reason: string | null },
+  ): Promise<RequestDetail> {
+    return this.transition(actor, id, 'cancel', input.reason);
+  }
+
   private transition(
     actor: Actor,
     id: string,
@@ -180,26 +240,13 @@ export class RequestService {
         );
       }
       const now = new Date();
-      const changes: RequestChanges = { status };
-      switch (action) {
-        case 'approve':
-        case 'reject':
-          changes.decisionComment = note;
-          changes.decidedAt = now;
-          break;
-        case 'assign':
-          changes.assigneeId = actor.userId;
-          break;
-        case 'release':
-          changes.assigneeId = null;
-          break;
-        case 'complete':
-          changes.assigneeId = null;
-          changes.completedBy = actor.userId;
-          changes.completedAt = now;
-          changes.completionNote = note;
-          break;
-      }
+      const changes = transitionChanges(
+        action,
+        status,
+        actor.userId,
+        note,
+        now,
+      );
       const updated = await updateRequest(
         tx,
         actor,

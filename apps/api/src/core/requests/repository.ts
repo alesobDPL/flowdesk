@@ -12,6 +12,7 @@ import {
   eq,
   ilike,
   inArray,
+  isNotNull,
   isNull,
   lt,
   ne,
@@ -126,6 +127,33 @@ export function insertEvent(
   return tx.insert(requestEvents).values({ ...event, demoSpaceId: scopeId });
 }
 
+// Exhaustive on purpose: an action without an actor condition must not compile.
+function actorCondition(actor: Actor, action: RequestAction): SQL {
+  switch (action) {
+    case 'cancel':
+    case 'resubmit':
+      return eq(requests.requesterId, actor.userId);
+    case 'approve':
+    case 'reject':
+    case 'request_info':
+      return and(
+        ne(requests.requesterId, actor.userId),
+        eq(requests.approverId, actor.userId),
+      )!;
+    case 'assign':
+      return and(
+        ne(requests.requesterId, actor.userId),
+        isNull(requests.assigneeId),
+      )!;
+    case 'release':
+    case 'complete':
+      return and(
+        ne(requests.requesterId, actor.userId),
+        eq(requests.assigneeId, actor.userId),
+      )!;
+  }
+}
+
 export async function updateRequest(
   tx: Tx,
   actor: Actor,
@@ -134,20 +162,6 @@ export async function updateRequest(
   changes: RequestChanges,
   now: Date,
 ) {
-  const conditions = [
-    eq(requests.demoSpaceId, actor.scopeId),
-    eq(requests.id, current.id),
-    eq(requests.status, current.status),
-    eq(requests.version, current.version),
-    ne(requests.requesterId, actor.userId),
-  ];
-  if (action === 'assign') conditions.push(isNull(requests.assigneeId));
-  if (action === 'approve' || action === 'reject') {
-    conditions.push(eq(requests.approverId, actor.userId));
-  }
-  if (action === 'release' || action === 'complete') {
-    conditions.push(eq(requests.assigneeId, actor.userId));
-  }
   const [updated] = await tx
     .update(requests)
     .set({
@@ -155,7 +169,15 @@ export async function updateRequest(
       version: sql`${requests.version} + 1`,
       updatedAt: now,
     })
-    .where(and(...conditions))
+    .where(
+      and(
+        eq(requests.demoSpaceId, actor.scopeId),
+        eq(requests.id, current.id),
+        eq(requests.status, current.status),
+        eq(requests.version, current.version),
+        actorCondition(actor, action),
+      ),
+    )
     .returning();
   return updated;
 }
@@ -169,10 +191,15 @@ function viewCondition(actor: Actor, view: ListQuery['view']): SQL {
         eq(requests.approverId, actor.userId),
         eq(requests.status, 'pending_approval'),
       )!;
+    case 'approvals_waiting':
+      return and(
+        eq(requests.approverId, actor.userId),
+        eq(requests.status, 'needs_info'),
+      )!;
     case 'approvals_decided':
       return and(
         eq(requests.approverId, actor.userId),
-        ne(requests.status, 'pending_approval'),
+        isNotNull(requests.decidedAt),
       )!;
     case 'queue':
       return eq(requests.status, 'approved');

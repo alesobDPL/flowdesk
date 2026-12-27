@@ -1,7 +1,7 @@
 # FlowDesk: primera impresión (entrega 2 de v1.1.0)
 
 - **Fecha:** 2026-12-27
-- **Estado:** **Aprobado el 2026-12-27 por delegación del propietario; pendiente de su revisión**, tras revisión independiente. El alcance general lo aprobó él el 2026-12-25 en la [hoja de ruta](../../hoja-de-ruta.md).
+- **Estado:** **Aprobado el 2026-12-27 por delegación del propietario; ratificado por él el 2026-12-27**, tras revisión independiente. El alcance general lo aprobó él el 2026-12-25 en la [hoja de ruta](../../hoja-de-ruta.md).
 - **Parte de:** [diseño del MVP](2026-11-22-flowdesk-mvp-design.md) y [rediseño visual](2026-11-23-flowdesk-visual-redesign-design.md), que siguen vigentes salvo lo indicado en la sección 10.
 - **Base:** `feat/cimientos`.
 

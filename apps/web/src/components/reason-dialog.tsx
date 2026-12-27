@@ -1,13 +1,8 @@
 'use client';
 
 import { useId, useState } from 'react';
-import {
-  approveSchema,
-  completeSchema,
-  rejectSchema,
-  releaseSchema,
-} from '@flowdesk/shared';
 import { useTranslations } from 'next-intl';
+import { actionForms, type DialogAction } from '../lib/action-forms';
 import { fieldErrorKey } from '../lib/error-messages';
 import {
   DialogClose,
@@ -21,33 +16,83 @@ import { Button } from './ui/button';
 import { Label } from './ui/label';
 import { Textarea } from './ui/textarea';
 
-type Mode = 'reject' | 'release' | 'approve' | 'complete';
+const appearance: Record<
+  DialogAction,
+  {
+    dismiss: 'app.cancel' | 'actionDialog.keepRequest';
+    confirm: 'default' | 'destructive';
+    credentialsNotice: boolean;
+  }
+> = {
+  approve: {
+    dismiss: 'app.cancel',
+    confirm: 'default',
+    credentialsNotice: false,
+  },
+  request_info: {
+    dismiss: 'app.cancel',
+    confirm: 'default',
+    credentialsNotice: true,
+  },
+  reject: {
+    dismiss: 'app.cancel',
+    confirm: 'default',
+    credentialsNotice: false,
+  },
+  release: {
+    dismiss: 'app.cancel',
+    confirm: 'default',
+    credentialsNotice: false,
+  },
+  complete: {
+    dismiss: 'app.cancel',
+    confirm: 'default',
+    credentialsNotice: false,
+  },
+  resubmit: {
+    dismiss: 'app.cancel',
+    confirm: 'default',
+    credentialsNotice: true,
+  },
+  // "Cancel" would be ambiguous next to "Cancel request".
+  cancel: {
+    dismiss: 'actionDialog.keepRequest',
+    confirm: 'destructive',
+    credentialsNotice: false,
+  },
+};
 
 export function ReasonDialog({
   mode,
+  question,
   onConfirm,
   pending,
 }: {
-  mode: Mode;
-  onConfirm: (text: string | null) => void;
+  mode: DialogAction;
+  question?: string | null;
+  onConfirm: (body: Record<string, string | null>) => void;
   pending: boolean;
 }) {
   const id = useId();
   const t = useTranslations();
   const [text, setText] = useState('');
   const [touched, setTouched] = useState(false);
-  const required = mode === 'reject' || mode === 'release';
-  const result =
-    mode === 'reject'
-      ? rejectSchema.safeParse({ reason: text })
-      : mode === 'release'
-        ? releaseSchema.safeParse({ reason: text })
-        : mode === 'approve'
-          ? approveSchema.safeParse({ comment: text })
-          : completeSchema.safeParse({ note: text });
-  const invalid = touched && !result.success;
+  const { required, parse } = actionForms[mode];
+  const { dismiss, confirm, credentialsNotice } = appearance[mode];
+  const result = parse(text);
+  const error = touched && 'error' in result ? result.error : null;
+  const describedBy = [
+    question ? `${id}-question` : null,
+    `${id}-hint`,
+    credentialsNotice ? `${id}-credentials` : null,
+    error ? `${id}-error` : null,
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
     <DialogContent
+      // A long question must not push the buttons off a small screen.
+      className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
       showCloseButton={!pending}
       onEscapeKeyDown={(event) => {
         if (pending) event.preventDefault();
@@ -63,22 +108,22 @@ export function ReasonDialog({
         </DialogDescription>
       </DialogHeader>
       <form
-        className="space-y-4"
+        className="min-w-0 space-y-4"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          if (!pending && result.success) {
-            const data = result.data;
-            onConfirm(
-              'reason' in data
-                ? data.reason
-                : 'comment' in data
-                  ? data.comment
-                  : data.note,
-            );
-          }
+          if (!pending && 'body' in result) onConfirm(result.body);
         }}
       >
+        {question && (
+          <div
+            id={`${id}-question`}
+            className="space-y-1 rounded-md bg-primary-soft p-3 text-sm [overflow-wrap:anywhere] text-foreground-secondary"
+          >
+            <p className="font-semibold">{t('requestDetail.question')}</p>
+            <p className="whitespace-pre-wrap">{question}</p>
+          </div>
+        )}
         <div className="space-y-2">
           <Label htmlFor={id} className="font-semibold">
             {t(`actionDialog.labels.${mode}`)}
@@ -93,8 +138,8 @@ export function ReasonDialog({
             onBlur={() => setTouched(true)}
             disabled={pending}
             aria-required={required}
-            aria-invalid={invalid}
-            aria-describedby={`${id}-hint${invalid ? ` ${id}-error` : ''}`}
+            aria-invalid={error !== null}
+            aria-describedby={describedBy}
           />
           <p id={`${id}-hint`} className="text-sm text-muted-foreground">
             {t(
@@ -103,21 +148,30 @@ export function ReasonDialog({
                 : 'actionDialog.optionalHint',
             )}
           </p>
-          {invalid && !result.success && (
+          {credentialsNotice && (
+            <p
+              id={`${id}-credentials`}
+              className="text-sm text-muted-foreground"
+            >
+              {t('requestForm.credentialsNotice')}
+            </p>
+          )}
+          {error && (
             <p id={`${id}-error`} className="text-sm text-destructive">
-              {t(fieldErrorKey(result.error.issues[0]?.message ?? 'required'))}
+              {t(fieldErrorKey(error))}
             </p>
           )}
         </div>
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline" disabled={pending}>
-              {t('app.cancel')}
+              {t(dismiss)}
             </Button>
           </DialogClose>
           <Button
             type="submit"
-            disabled={pending || !result.success}
+            variant={confirm}
+            disabled={pending || !('body' in result)}
             aria-busy={pending}
           >
             {t(pending ? 'actions.saving' : `actions.${mode}`)}

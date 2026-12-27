@@ -2,27 +2,57 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { RequestAction, RequestDetail } from '@flowdesk/shared';
+import { notifyManager } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useRequestAction } from '../lib/queries';
 import { ApiClientError } from '../lib/api-client';
+import type { DialogAction } from '../lib/action-forms';
 import { errorMessageKey } from '../lib/error-messages';
+import { latestQuestion } from '../lib/question';
 import { Button } from './ui/button';
 import { Dialog } from './ui/dialog';
 import { ReasonDialog } from './reason-dialog';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 
-export function RequestActions({ request }: { request: RequestDetail }) {
+type Props = { request: RequestDetail; onTriggerGone?: () => void };
+
+const variants: Record<
+  RequestAction,
+  'default' | 'outline' | 'destructive' | 'ghost'
+> = {
+  approve: 'default',
+  request_info: 'outline',
+  reject: 'destructive',
+  assign: 'default',
+  release: 'default',
+  complete: 'default',
+  resubmit: 'default',
+  cancel: 'ghost',
+};
+
+// Sending, dialog and focus handling shared by both groups of buttons.
+function useActionControl({ request, onTriggerGone }: Props) {
   const t = useTranslations();
   const mutation = useRequestAction(request.id);
-  const [mode, setMode] = useState<Exclude<RequestAction, 'assign'> | null>(
-    null,
-  );
+  const [mode, setMode] = useState<DialogAction | null>(null);
+  // Counts the moments after which the focus has to be placed again.
+  const [focusDue, setFocusDue] = useState(0);
+  const focusDone = useRef(0);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const running = useRef(false);
+
   useEffect(() => {
-    if (mode === null) trigger.current?.focus();
-  }, [mode]);
+    if (focusDue === focusDone.current) return;
+    focusDone.current = focusDue;
+    if (trigger.current?.isConnected) trigger.current.focus();
+    else onTriggerGone?.();
+  }, [focusDue, onTriggerGone]);
+
+  const close = () => {
+    setMode(null);
+    setFocusDue((due) => due + 1);
+  };
 
   const perform = async (
     action: RequestAction,
@@ -32,19 +62,77 @@ export function RequestActions({ request }: { request: RequestDetail }) {
     running.current = true;
     try {
       await mutation.mutateAsync({ action, body });
-      setMode(null);
     } catch (error: unknown) {
-      setMode(null);
       if (error instanceof ApiClientError && error.status === 409)
         toast.info(t('actions.changed'));
-    } finally {
-      running.current = false;
     }
+    // The mutation settles before React Query has told the page about the
+    // reload. Queue behind that notice, so the buttons on screen are current.
+    await new Promise<void>((resolve) => notifyManager.schedule(resolve));
+    running.current = false;
+    close();
   };
 
-  const showError = mutation.isError && mutation.error.status !== 409;
-  const showActions = request.allowedActions.length > 0 || showError;
-  if (!showActions && mode === null) return null;
+  const start = (action: RequestAction, button: HTMLButtonElement) => {
+    trigger.current = button;
+    if (action === 'assign') {
+      void perform('assign', {});
+      return;
+    }
+    mutation.reset();
+    setMode(action);
+  };
+
+  const error =
+    mutation.isError && mutation.error.status !== 409 ? (
+      <p role="alert" className="text-sm text-destructive">
+        {t(errorMessageKey(mutation.error.code ?? 'INTERNAL_ERROR'))}
+      </p>
+    ) : null;
+
+  const dialog = (
+    <Dialog
+      open={mode !== null}
+      onOpenChange={(open) => {
+        if (!open && !mutation.isPending) close();
+      }}
+    >
+      {mode && (
+        <ReasonDialog
+          key={mode}
+          mode={mode}
+          question={
+            mode === 'resubmit'
+              ? latestQuestion(request.events)?.question.note
+              : null
+          }
+          pending={mutation.isPending}
+          onConfirm={(body) => {
+            void perform(mode, body);
+          }}
+        />
+      )}
+    </Dialog>
+  );
+
+  return {
+    pending: mutation.isPending,
+    open: mode !== null,
+    start,
+    error,
+    dialog,
+  };
+}
+
+export function RequestActions(props: Props) {
+  const t = useTranslations();
+  const { pending, open, start, error, dialog } = useActionControl(props);
+  // Cancelling lives apart, in CancelRequest.
+  const actions = props.request.allowedActions.filter(
+    (action) => action !== 'cancel',
+  );
+  const showActions = actions.length > 0 || error !== null;
+  if (!showActions && !open) return null;
 
   return (
     <>
@@ -61,57 +149,52 @@ export function RequestActions({ request }: { request: RequestDetail }) {
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex flex-wrap gap-3">
-              {request.allowedActions.map((action) => (
+              {actions.map((action) => (
                 <Button
                   key={action}
-                  variant={action === 'reject' ? 'destructive' : 'default'}
-                  disabled={mutation.isPending}
-                  aria-busy={mutation.isPending}
-                  onClick={(event) => {
-                    if (action === 'assign') {
-                      void perform('assign', {});
-                      return;
-                    }
-                    trigger.current = event.currentTarget;
-                    mutation.reset();
-                    setMode(action);
-                  }}
+                  variant={variants[action]}
+                  disabled={pending}
+                  aria-busy={pending}
+                  onClick={(event) => start(action, event.currentTarget)}
                 >
                   {t(`actions.${action}`)}
                 </Button>
               ))}
             </div>
-            {showError && (
-              <p role="alert" className="text-sm text-destructive">
-                {t(errorMessageKey(mutation.error.code ?? 'INTERNAL_ERROR'))}
-              </p>
-            )}
+            {error}
           </CardContent>
         </Card>
       )}
-      <Dialog
-        open={mode !== null}
-        onOpenChange={(open) => {
-          if (!open && !mutation.isPending) setMode(null);
-        }}
-      >
-        {mode && (
-          <ReasonDialog
-            key={mode}
-            mode={mode}
-            pending={mutation.isPending}
-            onConfirm={(text) => {
-              const body: Record<string, string | null> =
-                mode === 'reject' || mode === 'release'
-                  ? { reason: text }
-                  : mode === 'approve'
-                    ? { comment: text }
-                    : { note: text };
-              void perform(mode, body);
-            }}
-          />
-        )}
-      </Dialog>
+      {dialog}
+    </>
+  );
+}
+
+export function CancelRequest(props: Props) {
+  const t = useTranslations();
+  const { pending, open, start, error, dialog } = useActionControl(props);
+  const allowed = props.request.allowedActions.includes('cancel');
+  const visible = allowed || error !== null;
+  if (!visible && !open) return null;
+
+  return (
+    <>
+      {visible && (
+        <div className="mt-5 flex flex-col items-start gap-2">
+          {allowed && (
+            <Button
+              variant={variants.cancel}
+              disabled={pending}
+              aria-busy={pending}
+              onClick={(event) => start('cancel', event.currentTarget)}
+            >
+              {t('actions.cancel')}
+            </Button>
+          )}
+          {error}
+        </div>
+      )}
+      {dialog}
     </>
   );
 }

@@ -186,7 +186,7 @@ export const requests = pgTable(
     ),
     check(
       'requests_status_check',
-      sql`${table.status} in ('pending_approval', 'rejected', 'approved', 'in_progress', 'completed')`,
+      sql`${table.status} in ('pending_approval', 'needs_info', 'rejected', 'approved', 'in_progress', 'completed', 'cancelled')`,
     ),
     check(
       'requests_status_assignee_check',
@@ -232,15 +232,15 @@ export const requestEvents = pgTable(
     }).onDelete('no action'),
     check(
       'request_events_type_check',
-      sql`${table.type} in ('created', 'approved', 'rejected', 'assigned', 'released', 'completed')`,
+      sql`${table.type} in ('created', 'info_requested', 'resubmitted', 'approved', 'rejected', 'assigned', 'released', 'completed', 'cancelled')`,
     ),
     check(
       'request_events_from_status_check',
-      sql`${table.fromStatus} in ('pending_approval', 'rejected', 'approved', 'in_progress', 'completed')`,
+      sql`${table.fromStatus} in ('pending_approval', 'needs_info', 'rejected', 'approved', 'in_progress', 'completed', 'cancelled')`,
     ),
     check(
       'request_events_to_status_check',
-      sql`${table.toStatus} in ('pending_approval', 'rejected', 'approved', 'in_progress', 'completed')`,
+      sql`${table.toStatus} in ('pending_approval', 'needs_info', 'rejected', 'approved', 'in_progress', 'completed', 'cancelled')`,
     ),
     index('request_events_request_created_idx').on(
       table.requestId,
