@@ -78,6 +78,63 @@ for (const locale of ['es', 'en'] as const)
         await expect(openLink('FD-0005')).toBeVisible();
         await checkAccessibility(page);
       });
+      await test.step('waiting tab', async () => {
+        await openRequest(page, 'FD-0005', locale);
+        await page
+          .getByRole('button', { name: t.actions.request_info, exact: true })
+          .click();
+        const question = page.getByRole('dialog', {
+          name: t.actions.request_info,
+          exact: true,
+        });
+        await question
+          .getByLabel(t.actionDialog.labels.request_info, { exact: true })
+          .fill('Which project will you use it for?');
+        await question
+          .getByRole('button', { name: t.actions.request_info, exact: true })
+          .click();
+        await expect(question).toBeHidden();
+        await page
+          .getByRole('link', { name: t.app.backTo.approver, exact: true })
+          .click();
+        await page
+          .getByRole('tab', { name: t.inbox.waiting, exact: true })
+          .click();
+        await expect(openLink('FD-0005')).toBeVisible();
+        await checkAccessibility(page);
+      });
+      await test.step('detail waiting for information', async () => {
+        await switchIdentity(page, 'employee', locale);
+        await openRequest(page, 'FD-0005', locale);
+        await expect(
+          page.getByRole('region', {
+            name: t.requestDetail.question,
+            exact: true,
+          }),
+        ).toBeVisible();
+        await expect(
+          page.getByRole('button', { name: t.actions.resubmit, exact: true }),
+        ).toBeEnabled();
+        await checkAccessibility(page);
+      });
+      await test.step('reply dialog', async () => {
+        await page
+          .getByRole('button', { name: t.actions.resubmit, exact: true })
+          .click();
+        const reply = page.getByRole('dialog', {
+          name: t.actions.resubmit,
+          exact: true,
+        });
+        await expect(reply).toBeVisible();
+        await checkAccessibility(page);
+        await page.keyboard.press('Escape');
+        await expect(reply).toBeHidden();
+        // The technician cannot see this request, so leave its detail first.
+        await page
+          .getByRole('link', { name: t.app.backTo.employee, exact: true })
+          .click();
+        await expect(page).toHaveURL(new RegExp(`${paths[locale].list}$`));
+      });
       await test.step('queue', async () => {
         await switchIdentity(page, 'it_agent', locale);
         await expect(openLink('FD-0004')).toBeVisible();
