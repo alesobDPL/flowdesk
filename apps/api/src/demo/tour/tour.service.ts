@@ -9,7 +9,9 @@ const tourRank = sql`CASE ${requests.status}
   WHEN 'in_progress' THEN 2
   WHEN 'approved' THEN 3
   WHEN 'pending_approval' THEN 4
-  WHEN 'rejected' THEN 5
+  WHEN 'needs_info' THEN 5
+  WHEN 'rejected' THEN 6
+  WHEN 'cancelled' THEN 6
 END`;
 
 // The most advanced visitor request, so creating another one does not restart

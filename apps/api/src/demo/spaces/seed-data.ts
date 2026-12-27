@@ -16,6 +16,8 @@ export type SampleRequest = {
   neededInDays: number | null;
   decisionComment: string | null;
   completionNote: string | null;
+  // A question from the approver and its answer, before the decision.
+  infoRound: { question: string; answer: string } | null;
 };
 
 export function seedContent(locale: Locale): {
@@ -55,6 +57,7 @@ export function seedContent(locale: Locale): {
         completionNote: en
           ? 'Access granted and verified with the employee.'
           : 'Acceso concedido y verificado con el empleado.',
+        infoRound: null,
       },
       {
         code: 'FD-0002',
@@ -70,6 +73,7 @@ export function seedContent(locale: Locale): {
           ? 'Please use the existing document editor; an additional license is not required.'
           : 'Utiliza el editor de documentos disponible; no se requiere una licencia adicional.',
         completionNote: null,
+        infoRound: null,
       },
       {
         code: 'FD-0003',
@@ -85,6 +89,14 @@ export function seedContent(locale: Locale): {
           ? 'Approved for the campaign planning project.'
           : 'Aprobado para el proyecto de planificación de campañas.',
         completionNote: null,
+        infoRound: {
+          question: en
+            ? 'Which Jira project do you need access to?'
+            : '¿A qué proyecto de Jira necesitas acceso?',
+          answer: en
+            ? "The Campaigns project, to track my team's tasks."
+            : 'Al proyecto Campañas, para seguir las tareas de mi equipo.',
+        },
       },
       {
         code: 'FD-0004',
@@ -100,6 +112,7 @@ export function seedContent(locale: Locale): {
           ? 'Approved to consult the marketing dashboards.'
           : 'Aprobado para consultar los paneles de marketing.',
         completionNote: null,
+        infoRound: null,
       },
       {
         code: 'FD-0005',
@@ -113,6 +126,7 @@ export function seedContent(locale: Locale): {
         neededInDays: 5,
         decisionComment: null,
         completionNote: null,
+        infoRound: null,
       },
     ],
   };
