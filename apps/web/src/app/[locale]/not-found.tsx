@@ -1,19 +1,11 @@
-import type { Metadata } from 'next';
 import { SearchXIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { getTranslations } from 'next-intl/server';
 import { PublicHeader } from '../../components/public-header';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { Link } from '../../i18n/navigation';
 
-// not-found files get no params. Without an explicit locale, next-intl uses the
-// one set by the layout or, on a real 404, the header added by the proxy.
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('notFound');
-  return { title: t('metaTitle') };
-}
-
+// The title of this screen is set by the catch-all page in [...rest].
 export default function NotFound() {
   const t = useTranslations('notFound');
   return (
