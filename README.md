@@ -42,7 +42,9 @@ full page so the detail history is visible. They are generated with
 - Approver inbox with approval comments and required rejection reasons.
 - IT queue with assignment, release with a reason, and completion notes.
 - History recording the actor, event, timestamp and optional note.
-- English and Spanish interfaces, responsive navigation and a guided tour panel.
+- A guide bar that states the next step and takes you there, plus a tour panel.
+- English and Spanish interfaces and responsive navigation; lists become cards on
+  narrow screens.
 - Five sample requests, demo continuation, reset and expiry.
 
 Allow **3–5 minutes** for the guided tour:
@@ -198,7 +200,7 @@ default web/API ports are 3100/4000; override `E2E_WEB_PORT` and `E2E_API_PORT` 
 the environment if needed. `DATABASE_URL` defaults to the local example URL.
 
 The Spanish tour runs on desktop Chromium and Pixel 7; the English tour runs on
-desktop. Tests cover continuation, reset, expiry, two isolated browser contexts
+desktop. A separate guide-bar tour runs in both languages at 375 px. Tests cover continuation, reset, expiry, two isolated browser contexts
 and double submission. axe checks welcome, list, form, detail, inbox, queue, the
 404 page and the expired demo page in Spanish and English, at 1280 and 375 px,
 for serious or critical violations. These checks do not
@@ -213,7 +215,8 @@ pnpm screenshots
 ```
 
 `pnpm screenshots` uses the same setup and port variables as e2e, creates fresh
-English demo spaces and writes the eight PNGs above, plus the icons and link preview images in `apps/web`, to `docs/assets/`. Screenshot
+English demo spaces and writes the eight PNGs above to
+`docs/assets/`, plus the icons and link preview images to `apps/web`. Screenshot
 cases are excluded from the normal e2e run. In PowerShell, use `pnpm.cmd` if the
 execution policy blocks `pnpm.ps1`.
 
