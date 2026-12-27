@@ -12,6 +12,8 @@ export type SampleRequest = {
   justification: string;
   status: RequestStatus;
   daysAgo: number;
+  // Relative to the day the space is created; negative values are in the past.
+  neededInDays: number | null;
   decisionComment: string | null;
   completionNote: string | null;
 };
@@ -46,6 +48,7 @@ export function seedContent(locale: Locale): {
           : 'Necesito consultar los registros de clientes para preparar el informe de campaña.',
         status: 'completed',
         daysAgo: 10,
+        neededInDays: -7,
         decisionComment: en
           ? 'Read access approved for campaign reporting.'
           : 'Acceso de lectura aprobado para los informes de campaña.',
@@ -62,6 +65,7 @@ export function seedContent(locale: Locale): {
           : 'Necesito editar documentos PDF para la guía interna de la campaña.',
         status: 'rejected',
         daysAgo: 8,
+        neededInDays: null,
         decisionComment: en
           ? 'Please use the existing document editor; an additional license is not required.'
           : 'Utiliza el editor de documentos disponible; no se requiere una licencia adicional.',
@@ -76,6 +80,7 @@ export function seedContent(locale: Locale): {
           : 'Necesito seguir las tareas y dependencias de la próxima campaña.',
         status: 'in_progress',
         daysAgo: 6,
+        neededInDays: -1,
         decisionComment: en
           ? 'Approved for the campaign planning project.'
           : 'Aprobado para el proyecto de planificación de campañas.',
@@ -90,6 +95,7 @@ export function seedContent(locale: Locale): {
           : 'Necesito revisar cada semana los paneles de rendimiento de las campañas.',
         status: 'approved',
         daysAgo: 4,
+        neededInDays: 0,
         decisionComment: en
           ? 'Approved to consult the marketing dashboards.'
           : 'Aprobado para consultar los paneles de marketing.',
@@ -104,6 +110,7 @@ export function seedContent(locale: Locale): {
           : 'Necesito mantener la documentación compartida de planificación de campañas.',
         status: 'pending_approval',
         daysAgo: 2,
+        neededInDays: 5,
         decisionComment: null,
         completionNote: null,
       },

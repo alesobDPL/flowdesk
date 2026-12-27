@@ -27,6 +27,7 @@ export function toRequestSummary(
       jobTitle: requester.jobTitle,
     },
     createdAt: request.createdAt.toISOString(),
+    neededBy: request.neededBy,
   };
 }
 
@@ -46,7 +47,6 @@ export function toRequestDetail(
     ...toRequestSummary(request, person(request.requesterId)),
     accessDetail: request.accessDetail,
     justification: request.justification,
-    neededBy: request.neededBy,
     comments: request.comments,
     approver: person(request.approverId),
     assignee: request.assigneeId === null ? null : person(request.assigneeId),

@@ -6,7 +6,7 @@ import type {
   RequestDetail,
   RequestSummary,
   SessionInfo,
-  TourProgress,
+  TourState,
 } from '@flowdesk/shared';
 import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -140,8 +140,14 @@ it('full tour through HTTP', async () => {
   ]);
   expect(final.completionNote).toBe('Access granted manually.');
   expect(
-    (await visitor.inject({ url: '/api/v1/demo/tour' })).json<TourProgress>(),
-  ).toEqual({ created: true, decided: true, assigned: true, completed: true });
+    (await visitor.inject({ url: '/api/v1/demo/tour' })).json<TourState>(),
+  ).toEqual({
+    created: true,
+    decided: true,
+    assigned: true,
+    completed: true,
+    request: { id: request.id, code: request.code, status: 'completed' },
+  });
 });
 
 it.each<[DemoIdentity, string, string, number]>([
