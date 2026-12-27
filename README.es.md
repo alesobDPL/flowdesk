@@ -27,15 +27,16 @@ Interfaz en inglés, viewport de escritorio de 1280 × 800 y Pixel 7. Las captur
 incluyen la página completa para mostrar el historial del detalle. Las imágenes
 se generan con `pnpm screenshots`; los comandos se indican más abajo.
 
-| Pantalla                 | Vista previa                                                                |
-| ------------------------ | --------------------------------------------------------------------------- |
-| Bienvenida               | ![Bienvenida y entrada a la demo](docs/assets/welcome-en.png)               |
-| Solicitudes del empleado | ![Solicitudes con estado y búsqueda](docs/assets/requester-list-en.png)     |
-| Nueva solicitud          | ![Formulario de acceso a software](docs/assets/new-request-en.png)          |
-| Detalle                  | ![Solicitud completada con su historial](docs/assets/request-detail-en.png) |
-| Bandeja de aprobación    | ![Solicitudes pendientes del aprobador](docs/assets/approvals-inbox-en.png) |
-| Cola de TI               | ![Solicitudes aprobadas disponibles para TI](docs/assets/it-queue-en.png)   |
-| Formulario móvil         | ![Nueva solicitud en un Pixel 7](docs/assets/mobile-new-request-en.png)     |
+| Pantalla                 | Vista previa                                                                       |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| Bienvenida               | ![Bienvenida y entrada a la demo](docs/assets/welcome-en.png)                      |
+| Solicitudes del empleado | ![Solicitudes con estado y búsqueda](docs/assets/requester-list-en.png)            |
+| Nueva solicitud          | ![Formulario de acceso a software](docs/assets/new-request-en.png)                 |
+| Detalle                  | ![Solicitud completada con su historial](docs/assets/request-detail-en.png)        |
+| Bandeja de aprobación    | ![Solicitudes pendientes del aprobador](docs/assets/approvals-inbox-en.png)        |
+| Cola de TI               | ![Solicitudes aprobadas disponibles para TI](docs/assets/it-queue-en.png)          |
+| Formulario móvil         | ![Nueva solicitud en un Pixel 7](docs/assets/mobile-new-request-en.png)            |
+| Listado móvil            | ![Solicitudes en tarjetas en un Pixel 7](docs/assets/mobile-requester-list-en.png) |
 
 ## Funcionalidades y recorrido guiado
 
@@ -205,8 +206,8 @@ compilada. Los puertos web/API predeterminados son 3100/4000; configura
 El recorrido en español se ejecuta en Chromium de escritorio y Pixel 7; el de
 inglés, en escritorio. Se prueban continuación, reinicio, caducidad, dos contextos
 de navegador aislados y doble envío. axe analiza bienvenida, listado, formulario,
-detalle, bandeja y cola en español y escritorio, sin infracciones graves ni
-críticas. Estas comprobaciones no sustituyen una auditoría completa de
+detalle, bandeja, cola, página 404 y demo caducada en español e inglés, a 1280 y
+375 px, sin infracciones graves ni críticas. Estas comprobaciones no sustituyen una auditoría completa de
 accesibilidad. [CI](.github/workflows/ci.yml) ejecuta las verificaciones y pruebas
 e2e, conservando el informe de Playwright si hay un fallo.
 
@@ -218,8 +219,8 @@ pnpm screenshots
 ```
 
 `pnpm screenshots` usa la misma preparación y variables de puertos que e2e, crea
-espacios nuevos en inglés y guarda los siete PNG indicados arriba en
-`docs/assets/`. Los casos de capturas quedan excluidos de la suite e2e normal.
+espacios nuevos en inglés y guarda los ocho PNG indicados arriba en
+`docs/assets/`, además de los iconos y las imágenes de vista previa en `apps/web`. Los casos de capturas quedan excluidos de la suite e2e normal.
 En PowerShell, usa `pnpm.cmd` si la política de ejecución bloquea `pnpm.ps1`.
 
 `pnpm demo:video` usa la misma preparación local que `pnpm screenshots` y graba el
