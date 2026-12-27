@@ -9,6 +9,7 @@ import {
 } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '../../i18n/routing';
+import { siteMetadata } from '../../lib/site';
 import { Providers } from '../../components/providers';
 import '../globals.css';
 
@@ -30,7 +31,11 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace: 'metadata' });
-  return { title: t('title'), description: t('description') };
+  return siteMetadata(locale, {
+    title: t('title'),
+    description: t('description'),
+    imageAlt: t('imageAlt'),
+  });
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
