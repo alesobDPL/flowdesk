@@ -126,8 +126,8 @@ export function createDb(
   | `survives losing an idle connection` | Reproducción | Obtener `pg_backend_pid()`, terminarlo con `pg_terminate_backend` desde otro pool; `onError` se llama una vez y la siguiente consulta responde | Error sin capturar |
   | `survives losing a connection inside a transaction` | Reproducción | Igual, terminando el backend entre dos consultas de `db.transaction`: la transacción se rechaza, un solo aviso, y la siguiente consulta responde | Error sin capturar |
   | `cancels statements over the limit` | Reproducción | `statementTimeoutMs: 100` y `pool.query('SELECT pg_sleep(2)')` se rechaza con `code: '57014'` | La consulta termina bien |
-  | `fails fast when the pool is exhausted` | Reproducción | `max: 1`, `connectionTimeoutMs: 100` y un cliente retenido: otra consulta se rechaza por tiempo antes de 1 s | La consulta no termina |
-  | `migrations run without a statement timeout` | Regresión | En una base temporal, `runMigrations(url, carpeta)` aplica una migración que lanza un error si `current_setting('statement_timeout') <> '0'` | Pasa |
+  | `fails fast when the pool is exhausted` | Reproducción | `max: 1`, `connectionTimeoutMs: 2_000` y un cliente retenido: otra consulta se rechaza por tiempo antes de 2,5 s (tiempos ampliados en E19, 2026-12-26) | La consulta no termina |
+  | `migrations run without a statement timeout` | Regresión | En una base temporal, `runMigrations(url, carpeta)` aplica una migración que lanza un error si `current_setting('statement_timeout') <> '0'`. Límite de la prueba: 30 s (E19) | Pasa |
 
   La base temporal evita escribir en la tabla de migraciones de la base compartida. Se borra al terminar, igual que la carpeta temporal.
 - [ ] **Paso 7.** Verificación común. Claude Code ejecuta además la evidencia en rojo y `pnpm exec vitest run --config vitest.workspace.ts --project api-integration`. Esperado: todo pasa y Vitest no informa de errores sin capturar.
