@@ -41,7 +41,13 @@ se generan con `pnpm screenshots`; los comandos se indican más abajo.
 ## Funcionalidades y recorrido guiado
 
 - Creación de solicitudes, filtro por estado, búsqueda y detalle para el empleado.
-- Bandeja del aprobador con comentarios de aprobación y motivos de rechazo obligatorios.
+- Bandeja del aprobador en tres pestañas (pendientes, en espera de respuesta y
+  decididas), con comentarios de aprobación y motivos de rechazo obligatorios.
+- Pedir información: el aprobador asignado pregunta sobre una solicitud pendiente
+  y el empleado responde y la reenvía. Los datos enviados no cambian; pregunta y
+  respuesta quedan en el historial.
+- Cancelar: el solicitante retira una solicitud pendiente, en espera de
+  información o aprobada y sin asignar, con un motivo opcional. No se deshace.
 - Cola de TI con asignación, liberación con motivo y notas de finalización.
 - Historial con responsable, evento, fecha y nota opcional.
 - Barra guía que indica el siguiente paso y lleva hasta él, además del panel del
@@ -61,6 +67,10 @@ Reserva **3–5 minutos** para el recorrido guiado:
 7. Abre tu solicitud en la cola de TI y elige **Asignarme**.
 8. Elige **Completar** y registra que el acceso se concedió manualmente.
 9. Vuelve a Laura y consulta la solicitud completada y sus cuatro entradas de historial.
+
+Para probar el resto del ciclo, abre FD-0005 como Diego y elige **Pedir
+información**; cambia a Laura y elige **Responder y reenviar** o **Cancelar
+solicitud**.
 
 El panel **Recorrido guiado** marca creación, decisión, asignación y finalización
 a partir de las solicitudes del visitante; los ejemplos no cuentan. **Reiniciar
@@ -208,10 +218,12 @@ compilada. Los puertos web/API predeterminados son 3100/4000; configura
 
 El recorrido en español se ejecuta en Chromium de escritorio y Pixel 7; el de
 inglés, en escritorio. Un recorrido aparte con la barra guía se ejecuta en ambos
-idiomas a 375 px. Se prueban continuación, reinicio, caducidad, dos contextos
+idiomas a 375 px. Pedir información, responder y cancelar se recorren en ambos
+idiomas a 1280 y 375 px. Se prueban continuación, reinicio, caducidad, dos contextos
 de navegador aislados y doble envío. axe analiza bienvenida, listado, formulario,
-detalle, bandeja, cola, página 404 y demo caducada en español e inglés, a 1280 y
-375 px, sin infracciones graves ni críticas. Estas comprobaciones no sustituyen una auditoría completa de
+detalle (también en espera de información), diálogo de respuesta, bandeja, cola,
+página 404 y demo caducada en español e inglés, a 1280 y 375 px, sin infracciones
+graves ni críticas. Estas comprobaciones no sustituyen una auditoría completa de
 accesibilidad. [CI](.github/workflows/ci.yml) ejecuta las verificaciones y pruebas
 e2e, conservando el informe de Playwright si hay un fallo.
 
