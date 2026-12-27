@@ -11,7 +11,8 @@
   },
   "metadata": {
     "title": "FlowDesk · Solicitudes de acceso a software",
-    "description": "Solicita, aprueba y consulta el acceso a software en un flujo claro. Explora la demo de FlowDesk."
+    "description": "Solicita, aprueba y consulta el acceso a software en un flujo claro. Explora la demo de FlowDesk.",
+    "imageAlt": "FlowDesk: de la solicitud al acceso en cuatro etapas"
   },
   "welcome": {
     "eyebrow": "Acceso a software con un proceso claro",
@@ -36,7 +37,7 @@
     "perspectivesTitle": "Tres perspectivas",
     "perspectives": {
       "employee": {
-        "eyebrow": "Empleada",
+        "eyebrow": "Empleado",
         "title": "Pide el acceso que necesitas",
         "description": "Envía tu solicitud y consulta su progreso en un solo lugar."
       },
@@ -104,7 +105,17 @@
     "resetDescription": "Tu demo actual terminará. Se abrirá un espacio nuevo con las cinco solicitudes de ejemplo. Tus cambios no se trasladarán.",
     "cancel": "Cancelar",
     "confirmReset": "Empezar una nueva demo",
-    "resetting": "Reiniciando demo…"
+    "resetting": "Reiniciando demo…",
+    "backTo": {
+      "employee": "Volver a Mis solicitudes",
+      "approver": "Volver a la Bandeja de aprobación",
+      "it_agent": "Volver a la Cola de TI"
+    },
+    "goTo": {
+      "employee": "Ir a Mis solicitudes",
+      "approver": "Ir a la Bandeja de aprobación",
+      "it_agent": "Ir a la Cola de TI"
+    }
   },
   "countdown": {
     "label": "Tiempo restante de la demo",
@@ -162,8 +173,15 @@
       "software": "Software",
       "access": "Nivel de acceso",
       "status": "Estado",
+      "date": "Creación",
+      "neededBy": "Requerida"
+    },
+    "cardLabels": {
+      "access": "Acceso",
+      "neededBy": "Requerida",
       "date": "Creación"
-    }
+    },
+    "noNeededBy": "No especificada"
   },
   "requestForm": {
     "title": "Nueva solicitud de acceso a software",
@@ -232,7 +250,9 @@
     "decidedAt": "Fecha de decisión",
     "completedAt": "Fecha de finalización",
     "decisionComment": "Comentario de la decisión",
-    "completionNote": "Nota de finalización"
+    "completionNote": "Nota de finalización",
+    "neededBy": "Fecha requerida",
+    "comments": "Comentarios"
   },
   "inbox": {
     "pending": "Pendientes",
@@ -253,5 +273,61 @@
     "too_long": "Este texto es demasiado largo.",
     "required": "Completa este campo con un valor válido.",
     "date_in_past": "Elige hoy o una fecha posterior."
+  },
+  "dueDate": {
+    "overdue": "Fuera de plazo",
+    "today": "Vence hoy"
+  },
+  "stages": {
+    "title": "Etapas de la solicitud",
+    "names": {
+      "request": "Solicitud",
+      "decision": "Decisión",
+      "fulfillment": "Ejecución",
+      "access": "Acceso"
+    },
+    "states": {
+      "done": "Hecha",
+      "current": "Etapa actual",
+      "pending": "Por hacer",
+      "stopped": "Detenida",
+      "skipped": "No se realizará"
+    },
+    "someTechnician": "un técnico de TI",
+    "next": {
+      "pending_approval": "Siguiente: {approver} decide si aprueba la solicitud.",
+      "approved": "Siguiente: un técnico de TI toma la solicitud de la cola.",
+      "in_progress": "Siguiente: {technician} registra que concedió el acceso.",
+      "completed": "{technician} registró el acceso. No quedan pasos.",
+      "completedUnknown": "Un técnico de TI registró el acceso. No quedan pasos.",
+      "rejected": "{approver} rechazó la solicitud. El motivo está en el historial."
+    }
+  },
+  "guide": {
+    "label": "Siguiente paso del recorrido",
+    "progress": "Recorrido · Paso {step} de 9",
+    "toggle": "Instrucciones del recorrido",
+    "switchTo": "Cambiar a {name}",
+    "goToForm": "Ir al formulario",
+    "goToRequest": "Ir a {code}",
+    "messages": {
+      "start": "Cambia al empleado para pedir un acceso.",
+      "create": "Crea una solicitud de acceso a software.",
+      "rejected": "{code} se rechazó. Crea otra solicitud para continuar.",
+      "toApprover": "{code} espera una decisión. Cambia al aprobador.",
+      "approve": "Abre {code} y pulsa Aprobar.",
+      "toTechnician": "{code} está en manos de TI. Cambia al técnico.",
+      "assign": "Abre {code} y pulsa Asignarme.",
+      "complete": "Abre {code} y pulsa Completar para registrar el acceso.",
+      "toEmployee": "{code} está lista. Vuelve al empleado para ver el resultado.",
+      "review": "Abre {code} para ver su estado final y su historial.",
+      "finished": "Recorrido completado. El historial de {code} muestra cada paso."
+    }
+  },
+  "notFound": {
+    "metaTitle": "Página no encontrada · FlowDesk",
+    "title": "No encontramos esta página",
+    "description": "Puede que el enlace esté incompleto o que la página ya no exista.",
+    "home": "Ir al inicio"
   }
 }
