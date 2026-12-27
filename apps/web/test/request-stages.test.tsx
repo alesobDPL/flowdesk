@@ -12,6 +12,7 @@ afterEach(cleanup);
 type State = keyof typeof es.stages.states;
 type Case = {
   status: RequestStatus;
+  decidedAt?: string | null;
   states: [State, State, State, State];
   sentence: { es: string; en: string };
 };
@@ -57,6 +58,33 @@ const cases: Case[] = [
       en: 'Diego Rojas rejected the request. The reason is in the history.',
     },
   },
+  {
+    status: 'needs_info',
+    decidedAt: null,
+    states: ['done', 'current', 'pending', 'pending'],
+    sentence: {
+      es: 'Siguiente: Laura Méndez responde a la consulta de Diego Rojas.',
+      en: 'Next: Laura Méndez answers the question from Diego Rojas.',
+    },
+  },
+  {
+    status: 'cancelled',
+    decidedAt: null,
+    states: ['done', 'stopped', 'skipped', 'skipped'],
+    sentence: {
+      es: 'Laura Méndez canceló la solicitud. No quedan pasos.',
+      en: 'Laura Méndez cancelled the request. No steps remain.',
+    },
+  },
+  {
+    status: 'cancelled',
+    decidedAt: '2026-11-22T15:10:00Z',
+    states: ['done', 'done', 'stopped', 'skipped'],
+    sentence: {
+      es: 'Laura Méndez canceló la solicitud. No quedan pasos.',
+      en: 'Laura Méndez cancelled the request. No steps remain.',
+    },
+  },
 ];
 
 describe.each([
@@ -75,10 +103,11 @@ describe.each([
 
   it.each(cases)(
     'describes each stage of a $status request',
-    ({ status, states, sentence }) => {
+    ({ status, decidedAt = request.decidedAt, states, sentence }) => {
       const items = show({
         ...request,
         status,
+        decidedAt,
         assignee: status === 'in_progress' ? technician : null,
         completedBy: status === 'completed' ? technician : null,
       });

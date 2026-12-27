@@ -2,10 +2,13 @@ import { expect, it } from 'vitest';
 import {
   approveSchema,
   buildCreateRequestSchema,
+  cancelSchema,
   completeSchema,
   listQuerySchema,
   rejectSchema,
   releaseSchema,
+  requestInfoSchema,
+  resubmitSchema,
 } from '../src/schemas.js';
 
 const createSchema = buildCreateRequestSchema('2026-11-22');
@@ -51,6 +54,19 @@ const cases = [
   { name: 'release reason', schema: releaseSchema, input: {}, field: 'reason' },
   { name: 'complete note', schema: completeSchema, input: {}, field: 'note' },
   {
+    name: 'request_info message',
+    schema: requestInfoSchema,
+    input: {},
+    field: 'message',
+  },
+  {
+    name: 'resubmit message',
+    schema: resubmitSchema,
+    input: {},
+    field: 'message',
+  },
+  { name: 'cancel reason', schema: cancelSchema, input: {}, field: 'reason' },
+  {
     name: 'list q',
     schema: listQuerySchema,
     input: { view: 'mine' },
@@ -85,4 +101,5 @@ it('accepts null in optional text fields', () => {
   ).toBe(true);
   expect(approveSchema.safeParse({ comment: null }).success).toBe(true);
   expect(completeSchema.safeParse({ note: null }).success).toBe(true);
+  expect(cancelSchema.safeParse({ reason: null }).success).toBe(true);
 });

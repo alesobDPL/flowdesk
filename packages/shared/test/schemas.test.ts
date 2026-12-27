@@ -2,11 +2,14 @@ import { expect, it } from 'vitest';
 import {
   approveSchema,
   buildCreateRequestSchema,
+  cancelSchema,
   completeSchema,
   createSpaceSchema,
   listQuerySchema,
   rejectSchema,
   releaseSchema,
+  requestInfoSchema,
+  resubmitSchema,
   switchIdentitySchema,
 } from '../src/schemas.js';
 
@@ -196,6 +199,7 @@ it.each([undefined, null, '', '   '])(
     ).toEqual({ ...validRequest, accessDetail: null, comments: null });
     expect(approveSchema.parse({ comment: empty })).toEqual({ comment: null });
     expect(completeSchema.parse({ note: empty })).toEqual({ note: null });
+    expect(cancelSchema.parse({ reason: empty })).toEqual({ reason: null });
   },
 );
 
@@ -227,6 +231,7 @@ it('uses the supplied today rather than the system date', () => {
 it.each([
   ['approve', approveSchema, 'comment'],
   ['complete', completeSchema, 'note'],
+  ['cancel', cancelSchema, 'reason'],
 ] as const)(
   'bounds optional %s text after trimming',
   (_action, actionSchema, field) => {
@@ -244,34 +249,41 @@ it.each([
 );
 
 it.each([
-  ['reject', rejectSchema],
-  ['release', releaseSchema],
+  ['reject', rejectSchema, 'reason'],
+  ['release', releaseSchema, 'reason'],
+  ['request_info', requestInfoSchema, 'message'],
+  ['resubmit', resubmitSchema, 'message'],
 ] as const)(
-  'requires and bounds the %s reason after trimming',
-  (_action, actionSchema) => {
+  'requires and bounds the %s text after trimming',
+  (_action, actionSchema, field) => {
     for (const length of [10, 500]) {
       expect(
-        actionSchema.parse({ reason: `  ${'🚀'.repeat(length)}  ` }),
+        actionSchema.parse({ [field]: `  ${'🚀'.repeat(length)}  ` }),
       ).toEqual({
-        reason: '🚀'.repeat(length),
+        [field]: '🚀'.repeat(length),
       });
     }
-    for (const [reason, message] of [
+    for (const [value, message] of [
       [undefined, 'required'],
+      ['', 'too_short'],
       ['          ', 'too_short'],
       ['🚀'.repeat(9), 'too_short'],
       ['🚀'.repeat(501), 'too_long'],
     ]) {
-      const result = actionSchema.safeParse({ reason });
+      const result = actionSchema.safeParse({ [field]: value });
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues).toEqual([
-          expect.objectContaining({ path: ['reason'], message }),
+          expect.objectContaining({ path: [field], message }),
         ]);
       }
     }
   },
 );
+
+it('shares one schema between asking and answering', () => {
+  expect(resubmitSchema).toBe(requestInfoSchema);
+});
 
 it('accepts only the design identities and locales', () => {
   for (const identity of ['employee', 'approver', 'it_agent']) {
@@ -290,6 +302,7 @@ it('validates list views, statuses and trimmed search bounds', () => {
   for (const view of [
     'mine',
     'approvals_pending',
+    'approvals_waiting',
     'approvals_decided',
     'queue',
     'assigned',
@@ -299,10 +312,12 @@ it('validates list views, statuses and trimmed search bounds', () => {
   }
   for (const status of [
     'pending_approval',
+    'needs_info',
     'rejected',
     'approved',
     'in_progress',
     'completed',
+    'cancelled',
   ]) {
     expect(listQuerySchema.parse({ view: 'mine', status })).toEqual({
       view: 'mine',

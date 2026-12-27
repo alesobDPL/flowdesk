@@ -35,6 +35,7 @@ export interface ScopeHooks {
 const viewRoles: Record<ListQuery['view'], Role> = {
   mine: 'requester',
   approvals_pending: 'approver',
+  approvals_waiting: 'approver',
   approvals_decided: 'approver',
   queue: 'it_agent',
   assigned: 'it_agent',
@@ -47,6 +48,9 @@ const eventTypes: Record<RequestAction, EventType> = {
   assign: 'assigned',
   release: 'released',
   complete: 'completed',
+  request_info: 'info_requested',
+  resubmit: 'resubmitted',
+  cancel: 'cancelled',
 };
 
 export class RequestService {

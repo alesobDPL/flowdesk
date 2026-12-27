@@ -13,6 +13,11 @@ const styles: Record<
     text: 'text-amber-800',
     background: 'bg-amber-50',
   },
+  needs_info: {
+    dot: 'bg-cyan-500',
+    text: 'text-cyan-800',
+    background: 'bg-cyan-50',
+  },
   approved: {
     dot: 'bg-blue-500',
     text: 'text-blue-800',
@@ -32,6 +37,11 @@ const styles: Record<
     dot: 'bg-rose-500',
     text: 'text-rose-800',
     background: 'bg-rose-50',
+  },
+  cancelled: {
+    dot: 'bg-slate-500',
+    text: 'text-slate-800',
+    background: 'bg-slate-50',
   },
 };
 

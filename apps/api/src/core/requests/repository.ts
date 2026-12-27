@@ -169,6 +169,11 @@ function viewCondition(actor: Actor, view: ListQuery['view']): SQL {
         eq(requests.approverId, actor.userId),
         eq(requests.status, 'pending_approval'),
       )!;
+    case 'approvals_waiting':
+      return and(
+        eq(requests.approverId, actor.userId),
+        eq(requests.status, 'needs_info'),
+      )!;
     case 'approvals_decided':
       return and(
         eq(requests.approverId, actor.userId),

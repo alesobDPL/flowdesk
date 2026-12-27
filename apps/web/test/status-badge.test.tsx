@@ -66,6 +66,8 @@ it.each([
   { status: 'in_progress', family: 'violet' },
   { status: 'completed', family: 'emerald' },
   { status: 'rejected', family: 'rose' },
+  { status: 'needs_info', family: 'cyan' },
+  { status: 'cancelled', family: 'slate' },
 ] as const)(
   'badge variant uses a tinted background for $status',
   ({ status, family }) => {

@@ -3,7 +3,7 @@
 import type { RequestDetail } from '@flowdesk/shared';
 import { CheckIcon, CircleDotIcon, CircleIcon, XIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { STAGES, stagesByStatus, type StageState } from '../lib/stages';
+import { STAGES, stagesOf, type StageState } from '../lib/stages';
 import { cn } from '../lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 
@@ -17,7 +17,7 @@ const markers: Record<StageState, { icon: typeof CheckIcon; color: string }> = {
 
 export function RequestStages({ request }: { request: RequestDetail }) {
   const t = useTranslations('stages');
-  const states = stagesByStatus[request.status];
+  const states = stagesOf(request);
   const technician = request.assignee ?? request.completedBy;
   const sentence = t(
     `next.${
@@ -27,6 +27,7 @@ export function RequestStages({ request }: { request: RequestDetail }) {
     }`,
     {
       approver: request.approver.displayName,
+      requester: request.requester.displayName,
       technician: technician?.displayName ?? t('someTechnician'),
     },
   );

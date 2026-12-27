@@ -142,10 +142,12 @@
   },
   "statuses": {
     "pending_approval": "Pending approval",
+    "needs_info": "Waiting for information",
     "rejected": "Rejected",
     "approved": "Approved · in IT queue",
     "in_progress": "In progress",
-    "completed": "Completed"
+    "completed": "Completed",
+    "cancelled": "Cancelled"
   },
   "accessLevels": {
     "read": "Read",
@@ -199,10 +201,13 @@
   },
   "actions": {
     "approve": "Approve",
+    "request_info": "Request information",
     "reject": "Reject",
     "assign": "Assign to me",
     "release": "Release",
     "complete": "Complete",
+    "resubmit": "Reply and resubmit",
+    "cancel": "Cancel request",
     "saving": "Saving…",
     "changed": "This request has changed. Its details have been refreshed."
   },
@@ -211,24 +216,34 @@
       "reject": "Rejection reason",
       "release": "Release reason",
       "approve": "Comment (optional)",
-      "complete": "Completion note (optional)"
+      "complete": "Completion note (optional)",
+      "request_info": "What information do you need?",
+      "resubmit": "Your reply",
+      "cancel": "Cancellation reason (optional)"
     },
     "descriptions": {
       "reject": "Explain why you are rejecting this request. The reason will appear in its history.",
       "release": "Explain why you are releasing the request. It will return to the available IT queue.",
       "approve": "Confirm approval. The request will move to the IT queue.",
-      "complete": "Confirm that access was granted manually. This action records completion."
+      "complete": "Confirm that access was granted manually. This action records completion.",
+      "request_info": "The request will wait until the employee replies. Your question will stay in its history.",
+      "resubmit": "The request will return to the approver with your reply. The details you submitted do not change.",
+      "cancel": "The request will close without granting access. This action cannot be undone."
     },
     "requiredHint": "Between 10 and 500 characters, excluding leading and trailing spaces.",
-    "optionalHint": "Up to 500 characters. Do not include passwords or credentials."
+    "optionalHint": "Up to 500 characters. Do not include passwords or credentials.",
+    "keepRequest": "Keep request"
   },
   "events": {
     "created": "Request created",
+    "info_requested": "Information requested",
+    "resubmitted": "Request resubmitted",
     "approved": "Request approved",
     "rejected": "Request rejected",
     "assigned": "Request assigned",
     "released": "Request released",
-    "completed": "Request completed"
+    "completed": "Request completed",
+    "cancelled": "Request cancelled"
   },
   "timeline": {
     "title": "History",
@@ -239,6 +254,7 @@
     "data": "Request information",
     "people": "People",
     "actions": "Actions",
+    "question": "Approver's question",
     "requester": "Requester",
     "approver": "Approver",
     "assignee": "Assigned technician",
@@ -255,8 +271,10 @@
   },
   "inbox": {
     "pending": "Pending",
+    "waiting": "Awaiting reply",
     "decided": "Decided",
     "emptyPending": "No requests are waiting for your decision.",
+    "emptyWaiting": "No requests are awaiting a reply.",
     "emptyDecided": "You have not decided any requests yet."
   },
   "queue": {
@@ -299,7 +317,9 @@
       "in_progress": "Next: {technician} records that access was granted.",
       "completed": "{technician} recorded the access. No steps remain.",
       "completedUnknown": "An IT technician recorded the access. No steps remain.",
-      "rejected": "{approver} rejected the request. The reason is in the history."
+      "rejected": "{approver} rejected the request. The reason is in the history.",
+      "needs_info": "Next: {requester} answers the question from {approver}.",
+      "cancelled": "{requester} cancelled the request. No steps remain."
     }
   },
   "guide": {
@@ -320,7 +340,10 @@
       "complete": "Open {code} and select Complete to record the access.",
       "toEmployee": "{code} is ready. Return to the employee to see the result.",
       "review": "Open {code} to see its final status and history.",
-      "finished": "Tour completed. The history of {code} shows every step."
+      "finished": "Tour completed. The history of {code} shows every step.",
+      "toRequester": "{code} needs a reply. Switch to the employee.",
+      "resubmit": "Open {code} and select Reply and resubmit.",
+      "cancelled": "{code} was cancelled. Create another request to continue."
     }
   },
   "notFound": {

@@ -23,6 +23,8 @@ describe('dueNotice', () => {
     { status: 'in_progress', expected: 'overdue' },
     { status: 'completed', expected: null },
     { status: 'rejected', expected: null },
+    { status: 'needs_info', expected: 'overdue' },
+    { status: 'cancelled', expected: null },
   ] as const)(
     'returns $expected for a past date on a $status request',
     ({ status, expected }) => {
