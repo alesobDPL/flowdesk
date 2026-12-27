@@ -230,6 +230,33 @@ sea compatible con el esquema migrado; si no lo es, detenerse y acordar la
 recuperación con el propietario. No borrar el volumen ni intentar migraciones
 inversas automáticas.
 
+### Vuelta atrás desde el ciclo de la solicitud
+
+La versión con cancelar y pedir información (migración `0001`) usa estados que
+las anteriores no entienden: fallan al calcular las acciones del aprobador y al
+pintar el estado. El esquema no se revierte; como los datos son efímeros, se
+terminan las demos activas. **Todos los visitantes con una demo abierta verán
+«Demo caducada».** El orden importa: con la versión nueva en marcha se crearían
+más espacios, y con la anterior ya arrancada fallarían los existentes.
+
+1. Restaurar juntos la etiqueta y el `compose.yaml` anteriores, y descargar las
+   imágenes.
+2. Parar `api` y `web`.
+3. Terminar las demos activas. `psql` responde `UPDATE <n>`; si falla, no seguir.
+4. Arrancar la versión anterior.
+
+```sh
+sudo bash -c 'cd /opt/flowdesk && docker compose pull api web'
+sudo bash -c 'cd /opt/flowdesk && docker compose stop api web'
+echo "UPDATE demo_spaces SET status = 'ended', ended_at = now() WHERE status = 'active';" |
+  sudo bash -c 'cd /opt/flowdesk && docker compose exec -T postgres sh -c "psql -v ON_ERROR_STOP=1 -U \$POSTGRES_USER -d \$POSTGRES_DB"'
+sudo bash -c 'cd /opt/flowdesk && docker compose up -d --no-build --wait'
+```
+
+Al actualizar a esa versión, la migración altera dos tablas en una transacción.
+Si PostgreSQL la cancela por un interbloqueo con la limpieza, no queda nada a
+medias: repetir el comando de migración.
+
 ## Qué se respalda
 
 Guardar de forma privada `.env`, `compose.yaml` y el Caddyfile efectivo del host;

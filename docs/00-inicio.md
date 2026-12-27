@@ -23,7 +23,7 @@ Flujo de solicitudes de acceso a software: el empleado solicita, el aprobador de
 | [README técnico](README.md) | Componentes, comandos, pruebas, capturas y vídeo | Sí |
 | [hoja-de-ruta.md](hoja-de-ruta.md) | Las tres entregas, su orden y su estado | Sí |
 | [arquitectura/](arquitectura/README.md) | Visión general y [criterios de desarrollo](arquitectura/criterios-desarrollo.md) | Sí |
-| [decisiones/](decisiones/README.md) | ADR: [ADR-001 stack](decisiones/ADR-001-stack.md) | Sí |
+| [decisiones/](decisiones/README.md) | ADR: [ADR-001 stack](decisiones/ADR-001-stack.md), [ADR-002 ciclo de la solicitud](decisiones/ADR-002-ciclo-solicitud.md) | Sí |
 | [superpowers/specs/](superpowers/specs/README.md) | Diseños del MVP y del rediseño visual | Sí |
 | [superpowers/plans/](superpowers/plans/README.md) | Planes del MVP (E1–E7) y del rediseño (E8–E12) | Sí |
 | [despliegue/](despliegue/README.md) | Guía de despliegue | Sí |
