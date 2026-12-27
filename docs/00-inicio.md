@@ -4,14 +4,13 @@ Flujo de solicitudes de acceso a software: el empleado solicita, el aprobador de
 
 ## Estado actual · actualizado 2026-12-27
 
-- **Fase:** implementación. Entregas 1 (Cimientos) y 2 (Primera impresión) de la [hoja de ruta](hoja-de-ruta.md) implementadas en `feat/cimientos` y `feat/primera-impresion`, sin fusionar.
-- **F1:** T1–T9 integradas; formato, lint, tipos, 517 pruebas y 17 e2e en verde. Falta abrir su PR y probar que la CI en rojo bloquea (G3).
-- **F2 (2026-12-27):** [diseño](superpowers/specs/2026-12-27-flowdesk-primera-impresion-design.md) y [plan](superpowers/plans/2026-12-27-flowdesk-primera-impresion.md) aprobados por delegación; T1–T7 hechas; 610 pruebas y 41 e2e (4 omitidas) en verde; auditoría de producción limpia. La vista previa en LinkedIn se comprueba tras el despliegue.
-- **F3:** diseño y plan aprobados por delegación; se implementa sobre F2 en `feat/ciclo-solicitud`.
-- **Aprobado el 2026-12-27:** G3; descargas para pruebas y librerías de los planes; una rama y un PR por entrega, **sin fusionar**. Las decisiones se delegan (debate con un agente Opus) y se revisan al final. Implementan agentes Sonnet hasta que vuelva Codex.
-- **Bloqueos:** abrir los PR necesita iniciar sesión en GitHub en el navegador de la app.
-- **Siguiente paso:** F3 (lotes 1 a 3 y T8).
-- **Última bitácora:** `privado/bitacora/2026-12-26-1543-integracion-lote-3.md` (privada).
+- **Fase:** revisión. Las tres entregas de la [hoja de ruta](hoja-de-ruta.md) están implementadas y en PR apilados, **sin fusionar**: [F1](https://github.com/alesobDPL/flowdesk/pull/6) (`feat/cimientos`), [F2](https://github.com/alesobDPL/flowdesk/pull/7) (`feat/primera-impresion`) y F3 (`feat/ciclo-solicitud`).
+- **F3 (2026-12-27):** [diseño](superpowers/specs/2026-12-27-flowdesk-ciclo-solicitud-design.md), [plan](superpowers/plans/2026-12-27-flowdesk-ciclo-solicitud.md) y [ADR-002](decisiones/ADR-002-ciclo-solicitud.md) aprobados por delegación; 844 pruebas y 51 e2e (4 omitidas) en verde; auditoría de producción limpia.
+- **Delegación:** las decisiones tomadas sin el propietario están en `privado/bitacora/decisiones-autonomas.md`, **pendientes de su revisión**. Implementan agentes Sonnet hasta que vuelva Codex.
+- **Sin verificar:** la vuelta atrás con imágenes Docker (obligatoria antes de desplegar; pide descargar `node:26-slim`) y la vista previa del enlace en redes.
+- **Sin autorizar:** merge a `main`, protección de la rama (G5), tag, release y despliegue.
+- **Siguiente paso:** el propietario revisa las decisiones y decide el merge de los tres PR.
+- **Última bitácora:** `privado/bitacora/2026-12-27-1130-tres-entregas-en-pr.md` (privada).
 
 <!-- Fases: descubrimiento | diseño | plan | implementación | revisión | despliegue | terminado.
      Mantener este bloque en unas 15 líneas. Repo público: sin datos sensibles aquí. -->
