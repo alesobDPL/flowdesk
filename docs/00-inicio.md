@@ -9,7 +9,8 @@ Flujo de solicitudes de acceso a software: el empleado solicita, el aprobador de
 - **Encargos:** lotes 1 a 3 (T1–T7 y el ajuste de tiempos de dos pruebas) aceptados e integrados el 2026-12-26. T8 (guía de despliegue) hecha el 2026-12-27.
 - **Cierre (2026-12-27):** formato, lint, tipos y 376 pruebas sin Docker en verde; auditorías sin altas ni críticas; revisión final sin defectos bloqueantes (Propuesto, informe privado). Integración y e2e sin correr hoy.
 - **Bloqueos:** ninguno.
-- **Siguiente paso:** propietario: decidir si la e2e se corre en local o en la CI del PR, y autorizar G3 (subir la rama y abrir el PR). La e2e completa debe pasar antes de G4.
+- **Aprobado el 2026-12-27:** corregir R1 antes de abrir el PR; G3 (subir `feat/cimientos`, abrir su PR, un fallo deliberado y su reversión, y las correcciones de la CI, sin forzar), con la e2e en la CI. Fusionar en `main` no está autorizado.
+- **Siguiente paso:** diseñar la corrección de R1 (diseño y plan piden aprobación), encargarla a Codex (falta `codex login` en este equipo) y, ya integrada, ejecutar G3.
 - **Última bitácora:** `privado/bitacora/2026-12-26-1543-integracion-lote-3.md` (privada).
 
 <!-- Fases: descubrimiento | diseño | plan | implementación | revisión | despliegue | terminado.
