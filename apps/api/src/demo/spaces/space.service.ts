@@ -151,6 +151,30 @@ export class DemoSpaceService {
           createdAt,
         },
       ];
+      if (sample.infoRound) {
+        events.push(
+          {
+            demoSpaceId: spaceId,
+            requestId,
+            type: 'info_requested',
+            actorId: userIds.approver,
+            fromStatus: 'pending_approval',
+            toStatus: 'needs_info',
+            note: sample.infoRound.question,
+            createdAt: new Date(createdAt.getTime() + 20 * minute),
+          },
+          {
+            demoSpaceId: spaceId,
+            requestId,
+            type: 'resubmitted',
+            actorId: userIds.employee,
+            fromStatus: 'needs_info',
+            toStatus: 'pending_approval',
+            note: sample.infoRound.answer,
+            createdAt: new Date(createdAt.getTime() + 40 * minute),
+          },
+        );
+      }
       let decidedAt: Date | null = null;
       let completedAt: Date | null = null;
       if (sample.status !== 'pending_approval') {

@@ -1,16 +1,22 @@
+import type { DemoIdentity, Role } from '@flowdesk/shared';
 import { randomUUID } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, expect, inject, it } from 'vitest';
 import { loadConfig } from '../../src/config.js';
+import type { Actor } from '../../src/core/actor.js';
+import { RequestService } from '../../src/core/requests/service.js';
 import { createDb } from '../../src/db/client.js';
 import {
+  approverAssignments,
   demoSpaces,
   requestEvents,
   requests,
   sessions,
+  userRoles,
   users,
 } from '../../src/db/schema.js';
 import { runCleanup } from '../../src/demo/cleanup/cleanup.js';
+import { createDemoScopeHooks } from '../../src/demo/limits/scope-hooks.js';
 import { DemoSpaceService } from '../../src/demo/spaces/space.service.js';
 import { getTestDb } from '../helpers/test-db.js';
 
@@ -143,7 +149,7 @@ it('cleanup cascades through a complete demo space', async () => {
   await new DemoSpaceService(db, config, () => now).create('en');
   expect(await db.select().from(users)).toHaveLength(3);
   expect(await db.select().from(requests)).toHaveLength(5);
-  expect(await db.select().from(requestEvents)).toHaveLength(12);
+  expect(await db.select().from(requestEvents)).toHaveLength(14);
   expect(await db.select().from(sessions)).toHaveLength(1);
   await db
     .update(demoSpaces)
@@ -157,4 +163,48 @@ it('cleanup cascades through a complete demo space', async () => {
   expect(await db.select().from(requests)).toHaveLength(0);
   expect(await db.select().from(requestEvents)).toHaveLength(0);
   expect(await db.select().from(sessions)).toHaveLength(0);
+});
+
+it('deletes spaces with the new statuses', async () => {
+  const db = getTestDb();
+  await new DemoSpaceService(db, config, () => now).create('en');
+  const people = await db.select().from(users);
+  const actor = (identity: DemoIdentity, role: Role): Actor => {
+    const person = people.find((p) => p.demoIdentity === identity)!;
+    return {
+      userId: person.id,
+      roles: [role],
+      scopeId: person.demoSpaceId,
+    };
+  };
+  const samples = await db.select().from(requests);
+  const idOf = (code: string) => samples.find((r) => r.code === code)!.id;
+  const service = new RequestService(db, createDemoScopeHooks(config));
+  await service.requestInfo(actor('approver', 'approver'), idOf('FD-0005'), {
+    message: 'Which pages do you need to edit?',
+  });
+  await service.cancel(actor('employee', 'requester'), idOf('FD-0004'), {
+    reason: null,
+  });
+  expect((await db.select().from(requests)).map((r) => r.status)).toEqual(
+    expect.arrayContaining(['needs_info', 'cancelled']),
+  );
+  await db
+    .update(demoSpaces)
+    .set({ hardExpiresAt: ago(16) })
+    .where(eq(demoSpaces.status, 'active'));
+  expect(await runCleanup(db, config, now)).toEqual({
+    deletedSpaces: 1,
+    skipped: false,
+  });
+  for (const table of [
+    demoSpaces,
+    users,
+    userRoles,
+    approverAssignments,
+    requests,
+    requestEvents,
+    sessions,
+  ])
+    expect(await db.select().from(table)).toHaveLength(0);
 });
