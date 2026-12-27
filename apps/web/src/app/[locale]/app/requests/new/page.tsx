@@ -3,6 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { RequestForm } from '../../../../../components/request-form';
 import { PageHeader } from '../../../../../components/page-header';
+import { BackLink } from '../../../../../components/back-link';
+import { Button } from '../../../../../components/ui/button';
+import { Card, CardContent } from '../../../../../components/ui/card';
 import { useSession } from '../../../../../lib/queries';
 import { Link } from '../../../../../i18n/navigation';
 import { homePathFor } from '../../../../../lib/app-routing';
@@ -16,22 +19,26 @@ export default function NewRequestPage() {
     !session.data.roles.includes('requester')
   )
     return (
-      <p role="alert">
-        {t('errors.FORBIDDEN')}{' '}
-        <Link
-          href={homePathFor(session.data.activeIdentity)}
-          className="text-primary underline"
-        >
-          {t('app.navigation')}
-        </Link>
-      </p>
+      <Card className="max-w-2xl">
+        <CardContent className="space-y-4 pt-6">
+          <p role="alert">{t('errors.FORBIDDEN')}</p>
+          <Button asChild>
+            <Link href={homePathFor(session.data.activeIdentity)}>
+              {t(`app.goTo.${session.data.activeIdentity}`)}
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
     );
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t('requestForm.title')}
-        description={t('app.subtitles.newRequest')}
-      />
+      <div className="space-y-3">
+        <BackLink />
+        <PageHeader
+          title={t('requestForm.title')}
+          description={t('app.subtitles.newRequest')}
+        />
+      </div>
       <RequestForm />
     </div>
   );
