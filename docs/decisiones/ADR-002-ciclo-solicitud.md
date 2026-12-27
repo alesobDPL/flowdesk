@@ -30,5 +30,5 @@ Dos estados nuevos, `needs_info` y `cancelled`, y tres acciones:
 ## Consecuencias
 
 - Una migración (`0001`) que solo amplía cuatro restricciones `CHECK`. La versión anterior funciona con el esquema nuevo, así que se migra antes de cambiar las imágenes.
-- La versión anterior no entiende los estados nuevos: volver atrás exige terminar las demos activas ([guía de despliegue](../despliegue/README.md#actualización-y-vuelta-atrás-por-etiqueta-solo-con-autorización)).
+- La versión anterior no entiende los estados nuevos: volver atrás exige terminar las demos activas ([guía de despliegue](../despliegue/README.md#vuelta-atrás-desde-el-ciclo-de-la-solicitud)).
 - Los mapas por estado y por acción son exhaustivos: añadir uno obliga a decidir en todos los sitios o no compila.
