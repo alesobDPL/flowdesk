@@ -7,17 +7,38 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
+import type { ReactNode } from 'react';
+import {
+  addCalendarDays,
+  APP_TIME_ZONE,
+  todayIn,
+  type DemoIdentity,
+  type RequestDetail,
+  type RequestStatus,
+} from '@flowdesk/shared';
 import { toast } from 'sonner';
 import { afterEach, expect, it, vi } from 'vitest';
 import es from '../messages/es.json';
 import { Providers } from '../src/components/providers';
 import DetailPage from '../src/app/[locale]/app/requests/[id]/page';
-import { request, approver, technician } from './helpers/request';
+import { request, employee, approver, technician } from './helpers/request';
 
 const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock('../src/i18n/navigation', () => ({
   usePathname: () => '/app/requests/[id]',
   useRouter: () => ({ replace }),
+  Link: ({
+    href,
+    children,
+    ...props
+  }: {
+    href: string;
+    children: ReactNode;
+  }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
 }));
 vi.mock('next/navigation', () => ({ useParams: () => ({ id: 'request-id' }) }));
 
@@ -39,13 +60,44 @@ function show() {
   );
 }
 
-it('hides the actions card when no action is available', async () => {
+const users = {
+  employee: { role: 'requester', user: employee },
+  approver: { role: 'approver', user: approver },
+  it_agent: { role: 'it_agent', user: technician },
+} as const;
+
+// A Response body can be read only once, so every call builds a new one.
+function sessionResponse(identity: DemoIdentity = 'employee') {
+  const { role, user } = users[identity];
+  return Response.json({
+    activeIdentity: identity,
+    user,
+    roles: [role],
+    identities: [{ identity, user }],
+    expiresAt: '2099-11-22T20:00:00Z',
+  });
+}
+
+function stubDetail(
+  detail: Partial<RequestDetail>,
+  identity?: DemoIdentity,
+): void {
   vi.stubGlobal(
     'fetch',
     vi
       .fn()
-      .mockResolvedValue(Response.json({ ...request, allowedActions: [] })),
+      .mockImplementation((path: string) =>
+        Promise.resolve(
+          path === '/api/v1/session'
+            ? sessionResponse(identity)
+            : Response.json({ ...request, ...detail }),
+        ),
+      ),
   );
+}
+
+it('hides the actions card when no action is available', async () => {
+  stubDetail({ allowedActions: [] });
   show();
   const heading = await screen.findByRole('heading', { level: 1 });
   expect(heading.getAttribute('tabindex')).toBe('-1');
@@ -60,7 +112,7 @@ it('hides the actions card when no action is available', async () => {
 });
 
 it('renders the status badge exactly once inside main', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(request)));
+  stubDetail({});
   show();
   await screen.findByRole('heading', { level: 1 });
   const main = within(screen.getByRole('main'));
@@ -85,11 +137,15 @@ it.each([
     let completed = false;
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockImplementation((_path: string, init: RequestInit) => {
+      vi.fn().mockImplementation((path: string, init: RequestInit) => {
+        if (path === '/api/v1/session')
+          return Promise.resolve(sessionResponse());
         if (init.method === 'POST') completed = true;
         return Promise.resolve(
           Response.json({
             ...request,
+            assignee: action === 'complete' ? technician : null,
+            completedBy: completed && action === 'complete' ? technician : null,
             status: completed
               ? status
               : action === 'complete'
@@ -124,10 +180,17 @@ it.each([
 it('keeps the dialog locked until the last action and its refetch finish', async () => {
   let completed = false;
   let finishRefetch: ((value: Response) => void) | undefined;
-  const result = { ...request, status: 'completed', allowedActions: [] };
+  const result = {
+    ...request,
+    assignee: technician,
+    completedBy: technician,
+    status: 'completed',
+    allowedActions: [],
+  };
   vi.stubGlobal(
     'fetch',
-    vi.fn().mockImplementation((_path: string, init: RequestInit) => {
+    vi.fn().mockImplementation((path: string, init: RequestInit) => {
+      if (path === '/api/v1/session') return Promise.resolve(sessionResponse());
       if (init.method === 'POST') {
         completed = true;
         return Promise.resolve(Response.json(result));
@@ -139,6 +202,7 @@ it('keeps the dialog locked until the last action and its refetch finish', async
       return Promise.resolve(
         Response.json({
           ...request,
+          assignee: technician,
           status: 'in_progress',
           allowedActions: ['complete'],
         }),
@@ -175,18 +239,12 @@ it('keeps the dialog locked until the last action and its refetch finish', async
 });
 
 it('renders the actual detail, people and history', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn().mockResolvedValue(
-      Response.json({
-        ...request,
-        assignee: technician,
-        completedBy: technician,
-        status: 'completed',
-        allowedActions: [],
-      }),
-    ),
-  );
+  stubDetail({
+    assignee: technician,
+    completedBy: technician,
+    status: 'completed',
+    allowedActions: [],
+  });
   show();
   expect(
     await screen.findByRole('heading', { name: 'FD-0006 · Figma' }),
@@ -269,3 +327,115 @@ it('a stale-tab action 403 uses the current server identity for navigation', asy
   );
   await waitFor(() => expect(replace).toHaveBeenCalledWith('/app/approvals'));
 });
+
+async function findPeople() {
+  return within(
+    await screen.findByRole('region', { name: es.requestDetail.people }),
+  );
+}
+
+// The value shown next to a label of a description list.
+function valueOf(label: string) {
+  return screen.getByText(label, { selector: 'dt' }).nextElementSibling!;
+}
+
+it('shows who completed the request as its technician', async () => {
+  stubDetail({
+    status: 'completed',
+    assignee: null,
+    completedBy: technician,
+    completedAt: '2026-11-22T16:00:00Z',
+    allowedActions: [],
+  });
+  show();
+  await findPeople();
+  expect(valueOf(es.requestDetail.assignee).textContent).toContain(
+    'Ana Torres',
+  );
+  expect(screen.queryByText(es.requestDetail.notAssigned)).toBeNull();
+});
+
+it('hides technician rows on a rejected request', async () => {
+  stubDetail({ status: 'rejected', allowedActions: [] });
+  show();
+  const people = await findPeople();
+  expect(people.getByText(es.requestDetail.approver)).toBeDefined();
+  expect(people.queryByText(es.requestDetail.assignee)).toBeNull();
+  expect(people.queryByText(es.requestDetail.completedBy)).toBeNull();
+});
+
+it('omits decision and completion data that does not exist yet', async () => {
+  stubDetail({
+    status: 'pending_approval',
+    decidedAt: null,
+    allowedActions: [],
+  });
+  show();
+  const people = await findPeople();
+  for (const label of [
+    es.requestDetail.decidedAt,
+    es.requestDetail.decisionComment,
+    es.requestDetail.completedAt,
+    es.requestDetail.completionNote,
+    es.requestDetail.completedBy,
+  ])
+    expect(screen.queryByText(label)).toBeNull();
+  expect(people.getByText(es.requestDetail.notAssigned)).toBeDefined();
+
+  expect(screen.getAllByText(es.requestDetail.notSpecified)).toHaveLength(2);
+  for (const label of [es.requestDetail.neededBy, es.requestDetail.comments])
+    expect(valueOf(label).textContent).toBe(es.requestDetail.notSpecified);
+  for (const term of screen.getAllByRole('term'))
+    expect(term.textContent).not.toContain('(opcional)');
+});
+
+it('shows the due notice', async () => {
+  const yesterday = addCalendarDays(todayIn(APP_TIME_ZONE, new Date()), -1);
+  stubDetail({ status: 'approved', neededBy: yesterday });
+  show();
+  await screen.findByRole('heading', { level: 1 });
+  expect(screen.getByText(es.dueDate.overdue)).toBeDefined();
+});
+
+it.each<RequestStatus>([
+  'pending_approval',
+  'approved',
+  'in_progress',
+  'completed',
+  'rejected',
+])('keeps the %s status text once in main', async (status) => {
+  const assigned = status === 'in_progress' || status === 'completed';
+  stubDetail({
+    status,
+    assignee: assigned ? technician : null,
+    completedBy: status === 'completed' ? technician : null,
+    allowedActions: [],
+  });
+  show();
+  await screen.findByRole('heading', { level: 1 });
+  expect(
+    within(screen.getByRole('main')).getAllByText(es.statuses[status], {
+      exact: true,
+    }),
+  ).toHaveLength(1);
+});
+
+it.each([
+  { identity: 'employee' as const, href: '/app/requests' },
+  { identity: 'approver' as const, href: '/app/approvals' },
+  { identity: 'it_agent' as const, href: '/app/queue' },
+])(
+  'links back to the list of the active role: $identity',
+  async ({ identity, href }) => {
+    stubDetail({}, identity);
+    show();
+    const back = await screen.findByRole('link', {
+      name: es.app.backTo[identity],
+    });
+    expect(back.getAttribute('href')).toBe(href);
+    expect(
+      back.compareDocumentPosition(screen.getByRole('heading', { level: 1 })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  },
+);
