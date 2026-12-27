@@ -1,4 +1,9 @@
-import { ERROR_CODES } from '@flowdesk/shared';
+import {
+  ERROR_CODES,
+  EVENT_TYPES,
+  REQUEST_ACTIONS,
+  REQUEST_STATUSES,
+} from '@flowdesk/shared';
 import { describe, expect, it } from 'vitest';
 import en from '../messages/en.json';
 import es from '../messages/es.json';
@@ -22,6 +27,35 @@ describe('messages', () => {
       for (const code of ERROR_CODES) {
         expect(keys(messages)).toContain(`errors.${code}`);
         expect(messages.errors[code]).not.toBe('');
+      }
+    });
+
+    it(`every status, action and event has a label in ${locale}`, () => {
+      const labels = [
+        ...REQUEST_STATUSES.map((status) => `statuses.${status}`),
+        ...REQUEST_ACTIONS.map((action) => `actions.${action}`),
+        ...EVENT_TYPES.map((type) => `events.${type}`),
+      ];
+      expect(keys(messages)).toEqual(expect.arrayContaining(labels));
+    });
+
+    it(`every action with a dialog has a label and a description in ${locale}`, () => {
+      const texts = REQUEST_ACTIONS.filter(
+        (action) => action !== 'assign',
+      ).flatMap((action) => [
+        `actionDialog.labels.${action}`,
+        `actionDialog.descriptions.${action}`,
+      ]);
+      expect(keys(messages)).toEqual(expect.arrayContaining(texts));
+    });
+
+    it(`no status text repeats an event or action text in ${locale}`, () => {
+      const others: string[] = [
+        ...Object.values(messages.events),
+        ...Object.values(messages.actions),
+      ];
+      for (const status of Object.values(messages.statuses)) {
+        expect(others).not.toContain(status);
       }
     });
 

@@ -97,7 +97,7 @@ it('creates a request with code and created event', async () => {
     assignee: null,
     completedBy: null,
     isSample: false,
-    allowedActions: [],
+    allowedActions: ['cancel'],
   });
   expect(request.events).toHaveLength(1);
   expect(request.events[0]).toMatchObject({
@@ -111,6 +111,7 @@ it('creates a request with code and created event', async () => {
   expect(request.events[0]?.createdAt).toBe(request.createdAt);
   expect((await service.get(approver, request.id)).allowedActions).toEqual([
     'approve',
+    'request_info',
     'reject',
   ]);
 });

@@ -121,6 +121,18 @@ export const completeSchema: z.ZodType<{ note: string | null }> = z.object(
   { error: 'required' },
 );
 
+export const requestInfoSchema: z.ZodType<{ message: string }> = z.object(
+  { message: text(10, 500) },
+  { error: 'required' },
+);
+
+export const resubmitSchema: typeof requestInfoSchema = requestInfoSchema;
+
+export const cancelSchema: z.ZodType<{ reason: string | null }> = z.object(
+  { reason: optionalText(500) },
+  { error: 'required' },
+);
+
 export const switchIdentitySchema: z.ZodType<{ identity: DemoIdentity }> =
   z.object(
     { identity: z.enum(DEMO_IDENTITIES, { error: 'required' }) },

@@ -7,6 +7,7 @@ import {
   rejectSchema,
   releaseSchema,
 } from '@flowdesk/shared';
+import type { RequestAction } from '@flowdesk/shared';
 import { useTranslations } from 'next-intl';
 import { fieldErrorKey } from '../lib/error-messages';
 import {
@@ -21,7 +22,7 @@ import { Button } from './ui/button';
 import { Label } from './ui/label';
 import { Textarea } from './ui/textarea';
 
-type Mode = 'reject' | 'release' | 'approve' | 'complete';
+type Mode = Exclude<RequestAction, 'assign'>;
 
 export function ReasonDialog({
   mode,

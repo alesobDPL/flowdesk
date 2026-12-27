@@ -36,6 +36,7 @@ function hasActionPermission(
 ): boolean {
   switch (action) {
     case 'approve':
+    case 'request_info':
     case 'reject':
       return (
         actor.roles.includes('approver') &&
@@ -52,6 +53,11 @@ function hasActionPermission(
         actor.roles.includes('it_agent') &&
         req.assigneeId === actor.userId &&
         req.requesterId !== actor.userId
+      );
+    case 'resubmit':
+    case 'cancel':
+      return (
+        actor.roles.includes('requester') && req.requesterId === actor.userId
       );
   }
 }
